@@ -19,6 +19,18 @@ import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
 import 'package:ditonton/presentation/provider/popular_movies_notifier.dart';
 import 'package:ditonton/presentation/provider/top_rated_movies_notifier.dart';
 import 'package:ditonton/presentation/provider/watchlist_movie_notifier.dart';
+import 'package:ditonton/tv_series/data/datasources/tv_series_remote_data_source.dart';
+import 'package:ditonton/tv_series/data/repositories/tv_series_repository_impl.dart';
+import 'package:ditonton/tv_series/domain/repositories/tv_series_repository.dart';
+import 'package:ditonton/tv_series/domain/usecases/get_now_playing_tv_series.dart';
+import 'package:ditonton/tv_series/domain/usecases/get_popular_tv_series.dart';
+import 'package:ditonton/tv_series/domain/usecases/get_top_rated_tv_series.dart';
+import 'package:ditonton/tv_series/domain/usecases/get_tv_series_detail.dart';
+import 'package:ditonton/tv_series/domain/usecases/get_tv_series_recommendations.dart';
+import 'package:ditonton/tv_series/presentation/provider/popular_tv_series_notifier.dart';
+import 'package:ditonton/tv_series/presentation/provider/top_rated_tv_series_notifier.dart';
+import 'package:ditonton/tv_series/presentation/provider/tv_series_detail_notifier.dart';
+import 'package:ditonton/tv_series/presentation/provider/tv_series_list_notifier.dart';
 import 'package:http/http.dart' as http;
 import 'package:get_it/get_it.dart';
 
@@ -42,24 +54,33 @@ void init() {
       removeWatchlist: locator(),
     ),
   );
+  locator.registerFactory(() => MovieSearchNotifier(searchMovies: locator()));
+  locator.registerFactory(() => PopularMoviesNotifier(locator()));
   locator.registerFactory(
-    () => MovieSearchNotifier(
-      searchMovies: locator(),
-    ),
+    () => TopRatedMoviesNotifier(getTopRatedMovies: locator()),
   );
   locator.registerFactory(
-    () => PopularMoviesNotifier(
-      locator(),
+    () => WatchlistMovieNotifier(getWatchlistMovies: locator()),
+  );
+  // tv series notifiers
+  locator.registerFactory(
+    () => TvSeriesNotifier(
+      getNowPlayingTvSeries: locator(),
+      getPopularTvSeries: locator(),
+      getTopRatedTvSeries: locator(),
     ),
   );
+  locator.registerFactory(() => PopularTvSeriesNotifier(locator()));
   locator.registerFactory(
-    () => TopRatedMoviesNotifier(
-      getTopRatedMovies: locator(),
-    ),
+    () => TopRatedTvSeriesNotifier(getTopRatedTvSeries: locator()),
   );
   locator.registerFactory(
-    () => WatchlistMovieNotifier(
-      getWatchlistMovies: locator(),
+    () => TvSeriesDetailNotifier(
+      getTvSeriesDetail: locator(),
+      getTvSeriesRecommendations: locator(),
+      // getWatchListStatus: null,
+      // saveWatchlist: null,
+      // removeWatchlist: null,
     ),
   );
 
@@ -74,6 +95,12 @@ void init() {
   locator.registerLazySingleton(() => SaveWatchlist(locator()));
   locator.registerLazySingleton(() => RemoveWatchlist(locator()));
   locator.registerLazySingleton(() => GetWatchlistMovies(locator()));
+  // tv series
+  locator.registerLazySingleton(() => GetNowPlayingTvSeries(locator()));
+  locator.registerLazySingleton(() => GetPopularTvSeries(locator()));
+  locator.registerLazySingleton(() => GetTopRatedTvSeries(locator()));
+  locator.registerLazySingleton(() => GetTvSeriesDetail(locator()));
+  locator.registerLazySingleton(() => GetTvSeriesRecommendations(locator()));
 
   // repository
   locator.registerLazySingleton<MovieRepository>(
@@ -82,12 +109,25 @@ void init() {
       localDataSource: locator(),
     ),
   );
+  // tv series repository
+  locator.registerLazySingleton<TvSeriesRepository>(
+    () => TvSeriesRepositoryImpl(
+      remoteDataSource: locator(),
+      localDataSource: locator(),
+    ),
+  );
 
   // data sources
   locator.registerLazySingleton<MovieRemoteDataSource>(
-      () => MovieRemoteDataSourceImpl(client: locator()));
+    () => MovieRemoteDataSourceImpl(client: locator()),
+  );
   locator.registerLazySingleton<MovieLocalDataSource>(
-      () => MovieLocalDataSourceImpl(databaseHelper: locator()));
+    () => MovieLocalDataSourceImpl(databaseHelper: locator()),
+  );
+  // tv series datasource
+  locator.registerLazySingleton<TvSeriesRemoteDataSource>(
+    () => TvSeriesRemoteDataSourceImpl(client: locator()),
+  );
 
   // helper
   locator.registerLazySingleton<DatabaseHelper>(() => DatabaseHelper());
