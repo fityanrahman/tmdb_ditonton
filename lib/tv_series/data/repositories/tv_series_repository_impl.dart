@@ -1,17 +1,18 @@
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
-import 'package:ditonton/data/datasources/movie_local_data_source.dart';
 import 'package:ditonton/common/exception.dart';
 import 'package:ditonton/common/failure.dart';
+import 'package:ditonton/tv_series/data/datasources/tv_series_local_data_source.dart';
 import 'package:ditonton/tv_series/data/datasources/tv_series_remote_data_source.dart';
+import 'package:ditonton/tv_series/data/models/tv_series_table.dart';
 import 'package:ditonton/tv_series/domain/entities/tv_series_detail/tv_series_detail.dart';
 import 'package:ditonton/tv_series/domain/entities/tv_series_list/tv_series.dart';
 import 'package:ditonton/tv_series/domain/repositories/tv_series_repository.dart';
 
 class TvSeriesRepositoryImpl implements TvSeriesRepository {
   final TvSeriesRemoteDataSource remoteDataSource;
-  final MovieLocalDataSource localDataSource;
+  final TvSeriesLocalDataSource localDataSource;
 
   TvSeriesRepositoryImpl({
     required this.remoteDataSource,
@@ -90,5 +91,47 @@ class TvSeriesRepositoryImpl implements TvSeriesRepository {
     } on SocketException {
       return Left(ConnectionFailure('Failed to connect to the network'));
     }
+  }
+
+  @override
+  Future<Either<Failure, String>> saveWatchlist(
+    TvSeriesDetail tvSeries,
+  ) async {
+    try {
+      final result = await localDataSource.insertWatchlist(
+        TvSeriesTable.fromEntity(tvSeries),
+      );
+      return Right(result);
+    } on DatabaseException catch (e) {
+      return Left(DatabaseFailure(e.message));
+    } catch (e) {
+      throw e;
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> removeWatchlist(
+    TvSeriesDetail tvSeries,
+  ) async {
+    try {
+      final result = await localDataSource.removeWatchlist(
+        TvSeriesTable.fromEntity(tvSeries),
+      );
+      return Right(result);
+    } on DatabaseException catch (e) {
+      return Left(DatabaseFailure(e.message));
+    }
+  }
+
+  @override
+  Future<bool> isAddedToWatchlist(int id) async {
+    final result = await localDataSource.getTvSeriesById(id);
+    return result != null;
+  }
+
+  @override
+  Future<Either<Failure, List<TvSeries>>> getWatchlistTvSeries() async {
+    final result = await localDataSource.getWatchlistTvSeries();
+    return Right(result.map((data) => data.toEntity()).toList());
   }
 }

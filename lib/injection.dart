@@ -19,6 +19,7 @@ import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
 import 'package:ditonton/presentation/provider/popular_movies_notifier.dart';
 import 'package:ditonton/presentation/provider/top_rated_movies_notifier.dart';
 import 'package:ditonton/presentation/provider/watchlist_movie_notifier.dart';
+import 'package:ditonton/tv_series/data/datasources/tv_series_local_data_source.dart';
 import 'package:ditonton/tv_series/data/datasources/tv_series_remote_data_source.dart';
 import 'package:ditonton/tv_series/data/repositories/tv_series_repository_impl.dart';
 import 'package:ditonton/tv_series/domain/repositories/tv_series_repository.dart';
@@ -27,12 +28,19 @@ import 'package:ditonton/tv_series/domain/usecases/get_popular_tv_series.dart';
 import 'package:ditonton/tv_series/domain/usecases/get_top_rated_tv_series.dart';
 import 'package:ditonton/tv_series/domain/usecases/get_tv_series_detail.dart';
 import 'package:ditonton/tv_series/domain/usecases/get_tv_series_recommendations.dart';
+import 'package:ditonton/tv_series/domain/usecases/get_watchlist_status.dart'
+    as tv_status;
+import 'package:ditonton/tv_series/domain/usecases/get_watchlist_tv_series.dart';
+import 'package:ditonton/tv_series/domain/usecases/remove_watchlist.dart'
+    as tv_remove;
+import 'package:ditonton/tv_series/domain/usecases/save_watchlist.dart' as tv_save;
 import 'package:ditonton/tv_series/domain/usecases/search_tv_series.dart';
 import 'package:ditonton/tv_series/presentation/provider/popular_tv_series_notifier.dart';
 import 'package:ditonton/tv_series/presentation/provider/top_rated_tv_series_notifier.dart';
 import 'package:ditonton/tv_series/presentation/provider/tv_series_detail_notifier.dart';
 import 'package:ditonton/tv_series/presentation/provider/tv_series_list_notifier.dart';
 import 'package:ditonton/tv_series/presentation/provider/tv_series_search_notifier.dart';
+import 'package:ditonton/tv_series/presentation/provider/watchlist_tv_series_notifier.dart';
 import 'package:http/http.dart' as http;
 import 'package:get_it/get_it.dart';
 
@@ -80,13 +88,16 @@ void init() {
     () => TvSeriesDetailNotifier(
       getTvSeriesDetail: locator(),
       getTvSeriesRecommendations: locator(),
-      // getWatchListStatus: null,
-      // saveWatchlist: null,
-      // removeWatchlist: null,
+      getWatchListStatus: locator(),
+      saveWatchlist: locator(),
+      removeWatchlist: locator(),
     ),
   );
   locator.registerFactory(
     () => TvSeriesSearchNotifier(searchTvSeries: locator()),
+  );
+  locator.registerFactory(
+    () => WatchlistTvSeriesNotifier(getWatchlistTvSeries: locator()),
   );
 
   // use case
@@ -107,6 +118,10 @@ void init() {
   locator.registerLazySingleton(() => GetTvSeriesDetail(locator()));
   locator.registerLazySingleton(() => GetTvSeriesRecommendations(locator()));
   locator.registerLazySingleton(() => SearchTvSeries(locator()));
+  locator.registerLazySingleton(() => tv_status.GetWatchListStatus(locator()));
+  locator.registerLazySingleton(() => tv_save.SaveWatchlist(locator()));
+  locator.registerLazySingleton(() => tv_remove.RemoveWatchlist(locator()));
+  locator.registerLazySingleton(() => GetWatchlistTvSeries(locator()));
 
   // repository
   locator.registerLazySingleton<MovieRepository>(
@@ -133,6 +148,9 @@ void init() {
   // tv series datasource
   locator.registerLazySingleton<TvSeriesRemoteDataSource>(
     () => TvSeriesRemoteDataSourceImpl(client: locator()),
+  );
+  locator.registerLazySingleton<TvSeriesLocalDataSource>(
+    () => TvSeriesLocalDataSourceImpl(databaseHelper: locator()),
   );
 
   // helper

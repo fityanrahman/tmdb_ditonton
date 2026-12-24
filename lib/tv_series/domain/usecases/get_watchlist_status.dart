@@ -1,7 +1,7 @@
-import 'package:ditonton/domain/repositories/movie_repository.dart';
+import 'package:ditonton/tv_series/domain/repositories/tv_series_repository.dart';
 
 class GetWatchListStatus {
-  final MovieRepository repository;
+  final TvSeriesRepository repository;
 
   GetWatchListStatus(this.repository);
 

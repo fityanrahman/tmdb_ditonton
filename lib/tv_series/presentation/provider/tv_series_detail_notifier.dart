@@ -2,12 +2,11 @@ import 'package:ditonton/tv_series/domain/entities/tv_series_list/tv_series.dart
 import 'package:ditonton/tv_series/domain/entities/tv_series_detail/tv_series_detail.dart';
 import 'package:ditonton/tv_series/domain/usecases/get_tv_series_detail.dart';
 import 'package:ditonton/tv_series/domain/usecases/get_tv_series_recommendations.dart';
+import 'package:ditonton/tv_series/domain/usecases/get_watchlist_status.dart';
+import 'package:ditonton/tv_series/domain/usecases/remove_watchlist.dart';
+import 'package:ditonton/tv_series/domain/usecases/save_watchlist.dart';
 import 'package:ditonton/common/state_enum.dart';
-import 'package:ditonton/domain/usecases/get_watchlist_status.dart';
-import 'package:ditonton/domain/usecases/remove_watchlist.dart';
-import 'package:ditonton/domain/usecases/save_watchlist.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 
 class TvSeriesDetailNotifier extends ChangeNotifier {
   static const watchlistAddSuccessMessage = 'Added to Watchlist';
@@ -15,16 +14,16 @@ class TvSeriesDetailNotifier extends ChangeNotifier {
 
   final GetTvSeriesDetail getTvSeriesDetail;
   final GetTvSeriesRecommendations getTvSeriesRecommendations;
-  // final GetWatchListStatus getWatchListStatus;
-  // final SaveWatchlist saveWatchlist;
-  // final RemoveWatchlist removeWatchlist;
+  final GetWatchListStatus getWatchListStatus;
+  final SaveWatchlist saveWatchlist;
+  final RemoveWatchlist removeWatchlist;
 
   TvSeriesDetailNotifier({
     required this.getTvSeriesDetail,
     required this.getTvSeriesRecommendations,
-    // required this.getWatchListStatus,
-    // required this.saveWatchlist,
-    // required this.removeWatchlist,
+    required this.getWatchListStatus,
+    required this.saveWatchlist,
+    required this.removeWatchlist,
   });
 
   late TvSeriesDetail _movie;
@@ -79,39 +78,39 @@ class TvSeriesDetailNotifier extends ChangeNotifier {
   String _watchlistMessage = '';
   String get watchlistMessage => _watchlistMessage;
 
-//   Future<void> addWatchlist(TvSeriesDetail movie) async {
-//     final result = await saveWatchlist.execute(movie);
+  Future<void> addWatchlist(TvSeriesDetail movie) async {
+    final result = await saveWatchlist.execute(movie);
 
-//     await result.fold(
-//       (failure) async {
-//         _watchlistMessage = failure.message;
-//       },
-//       (successMessage) async {
-//         _watchlistMessage = successMessage;
-//       },
-//     );
+    await result.fold(
+      (failure) async {
+        _watchlistMessage = failure.message;
+      },
+      (successMessage) async {
+        _watchlistMessage = successMessage;
+      },
+    );
 
-//     await loadWatchlistStatus(movie.id);
-//   }
+    await loadWatchlistStatus(movie.id);
+  }
 
-//   Future<void> removeFromWatchlist(TvSeriesDetail movie) async {
-//     final result = await removeWatchlist.execute(movie);
+  Future<void> removeFromWatchlist(TvSeriesDetail movie) async {
+    final result = await removeWatchlist.execute(movie);
 
-//     await result.fold(
-//       (failure) async {
-//         _watchlistMessage = failure.message;
-//       },
-//       (successMessage) async {
-//         _watchlistMessage = successMessage;
-//       },
-//     );
+    await result.fold(
+      (failure) async {
+        _watchlistMessage = failure.message;
+      },
+      (successMessage) async {
+        _watchlistMessage = successMessage;
+      },
+    );
 
-//     await loadWatchlistStatus(movie.id);
-//   }
+    await loadWatchlistStatus(movie.id);
+  }
 
-//   Future<void> loadWatchlistStatus(int id) async {
-//     final result = await getWatchListStatus.execute(id);
-//     _isAddedtoWatchlist = result;
-//     notifyListeners();
-//   }
+  Future<void> loadWatchlistStatus(int id) async {
+    final result = await getWatchListStatus.execute(id);
+    _isAddedtoWatchlist = result;
+    notifyListeners();
+  }
 }
