@@ -20,6 +20,7 @@ import 'package:ditonton/tv_series/presentation/provider/popular_tv_series_notif
 import 'package:ditonton/tv_series/presentation/provider/top_rated_tv_series_notifier.dart';
 import 'package:ditonton/tv_series/presentation/provider/tv_series_detail_notifier.dart';
 import 'package:ditonton/tv_series/presentation/provider/tv_series_list_notifier.dart';
+import 'package:ditonton/tv_series/presentation/provider/tv_series_search_notifier.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -62,6 +63,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (_) => di.locator<TvSeriesDetailNotifier>(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => di.locator<TvSeriesSearchNotifier>(),
         ),
       ],
       child: MaterialApp(

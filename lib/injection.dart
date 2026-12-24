@@ -27,10 +27,12 @@ import 'package:ditonton/tv_series/domain/usecases/get_popular_tv_series.dart';
 import 'package:ditonton/tv_series/domain/usecases/get_top_rated_tv_series.dart';
 import 'package:ditonton/tv_series/domain/usecases/get_tv_series_detail.dart';
 import 'package:ditonton/tv_series/domain/usecases/get_tv_series_recommendations.dart';
+import 'package:ditonton/tv_series/domain/usecases/search_tv_series.dart';
 import 'package:ditonton/tv_series/presentation/provider/popular_tv_series_notifier.dart';
 import 'package:ditonton/tv_series/presentation/provider/top_rated_tv_series_notifier.dart';
 import 'package:ditonton/tv_series/presentation/provider/tv_series_detail_notifier.dart';
 import 'package:ditonton/tv_series/presentation/provider/tv_series_list_notifier.dart';
+import 'package:ditonton/tv_series/presentation/provider/tv_series_search_notifier.dart';
 import 'package:http/http.dart' as http;
 import 'package:get_it/get_it.dart';
 
@@ -83,6 +85,9 @@ void init() {
       // removeWatchlist: null,
     ),
   );
+  locator.registerFactory(
+    () => TvSeriesSearchNotifier(searchTvSeries: locator()),
+  );
 
   // use case
   locator.registerLazySingleton(() => GetNowPlayingMovies(locator()));
@@ -101,6 +106,7 @@ void init() {
   locator.registerLazySingleton(() => GetTopRatedTvSeries(locator()));
   locator.registerLazySingleton(() => GetTvSeriesDetail(locator()));
   locator.registerLazySingleton(() => GetTvSeriesRecommendations(locator()));
+  locator.registerLazySingleton(() => SearchTvSeries(locator()));
 
   // repository
   locator.registerLazySingleton<MovieRepository>(
