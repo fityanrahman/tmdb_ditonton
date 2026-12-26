@@ -1,79 +1,232 @@
-# a199-flutter-expert-project
+# Ditonton — Flutter Expert Project
 
-Repository ini merupakan starter project submission kelas Flutter Expert Dicoding Indonesia.
+A modular Flutter application for browsing movies and TV series, built as a Dicoding Flutter Expert submission project.
 
----
+## Features
 
-## Konfigurasi API TMDB
+- Movies: now playing, popular, and top rated lists.
+- TV series: airing today, popular, and top rated lists.
+- Search movies and TV series by title.
+- Detail pages with recommendations, genres, runtime, and TV seasons.
+- Offline watchlist backed by SQLite.
+- Firebase Analytics screen tracking and Crashlytics error reporting.
 
-Aplikasi membutuhkan API key TMDB saat dijalankan. Jangan menuliskan API key langsung di kode atau meng-commit-nya ke repository.
+## Architecture
 
-1. Salin `config/tmdb.example.json` menjadi `config/tmdb.json`, lalu isi dengan API key TMDB milikmu:
-   ```json
-   {
-     "TMDB_API_KEY": "your_tmdb_api_key_here"
-   }
-   ```
-   File `config/tmdb.json` sudah masuk `.gitignore`.
+The project is split into independent Dart/Flutter packages:
 
-2. Jalankan atau build aplikasi dengan `--dart-define-from-file`:
-   ```bash
-   fvm flutter run --dart-define-from-file=config/tmdb.json
-   ```
-   atau untuk build APK:
-   ```bash
-   fvm flutter build apk --dart-define-from-file=config/tmdb.json
-   ```
-   Alternatif tanpa file: `--dart-define=TMDB_API_KEY=your_key`.
+| Package | Name | Responsibility |
+| --- | --- | --- |
+| Root app | `ditonton` | Entry point, DI wiring, routes, shared shell pages (`HomePage`, `SearchPage`, `WatchlistPage`, `AboutPage`), Firebase initialization |
+| `packages/core` | `ditonton_core` | Shared constants, exceptions, failure types, entities/models, database helper, shared widgets, analytics/crashlytics interfaces, TMDB config |
+| `packages/movie` | `ditonton_movie` | Movie data, domain, presentation, blocs/cubits |
+| `packages/tv_series` | `ditonton_tv_series` | TV series data, domain, presentation, blocs/cubits |
+| `packages/analytics` | `ditonton_analytics` | Firebase Analytics and Crashlytics implementations |
 
-Testing tidak membutuhkan API key karena data source tests menggunakan konfigurasi dummy.
+Dependency direction:
 
-## Tips Submission Awal
+```
+main → core, movie, tv_series, analytics
+movie → core
+tv_series → core
+analytics → core
+```
 
-Pastikan untuk memeriksa kembali seluruh hasil testing pada submissionmu sebelum dikirimkan. Karena kriteria pada submission ini akan diperiksa setelah seluruh berkas testing berhasil dijalankan.
+`movie` and `tv_series` never import each other. Firebase SDK dependencies live only in `packages/analytics` and the root app's Firebase initialization.
 
+### State management
 
-## Tips Submission Akhir
+- `flutter_bloc` is used throughout:
+  - **Blocs** for `MovieDetail`, `MovieSearch`, `TvSeriesDetail`, and `TvSeriesSearch`.
+  - **Cubits** for fetch-and-display screens: home lists, popular, top rated, and watchlist (movie and TV).
+- Dependency injection uses `get_it`, registered per module and composed in the root `lib/injection.dart`.
+- Widget/page tests use `bloc_test` and Mockito.
 
-Jika kamu menerapkan modular pada project, Anda dapat memanfaatkan berkas `test.sh` pada repository ini. Berkas tersebut dapat mempermudah proses testing melalui *terminal* atau *command prompt*. Sebelumnya menjalankan berkas tersebut, ikuti beberapa langkah berikut:
-1. Install terlebih dahulu aplikasi sesuai dengan Operating System (OS) yang Anda gunakan.
-    - Bagi pengguna **Linux**, jalankan perintah berikut pada terminal.
-        ```
-        sudo apt-get update -qq -y
-        sudo apt-get install lcov -y
-        ```
-    
-    - Bagi pengguna **Mac**, jalankan perintah berikut pada terminal.
-        ```
-        brew install lcov
-        ```
-    - Bagi pengguna **Windows**, ikuti langkah berikut.
-        - Install [Chocolatey](https://chocolatey.org/install) pada komputermu.
-        - Setelah berhasil, install [lcov](https://community.chocolatey.org/packages/lcov) dengan menjalankan perintah berikut.
-            ```
-            choco install lcov
-            ```
-        - Kemudian cek **Environtment Variabel** pada kolom **System variabels** terdapat variabel GENTHTML dan LCOV_HOME. Jika tidak tersedia, Anda bisa menambahkan variabel baru dengan nilai seperti berikut.
-            | Variable | Value|
-            | ----------- | ----------- |
-            | GENTHTML | C:\ProgramData\chocolatey\lib\lcov\tools\bin\genhtml |
-            | LCOV_HOME | C:\ProgramData\chocolatey\lib\lcov\tools |
-        
-2. Untuk mempermudah proses verifikasi testing, jalankan perintah berikut.
-    ```
-    git init
-    ```
-3. Kemudian jalankan berkas `test.sh` dengan perintah berikut pada *terminal* atau *powershell*.
-    ```
-    test.sh
-    ```
-    atau
-    ```
-    ./test.sh
-    ```
-    Proses ini akan menjalankan testing untuk semua modul (root app dan `packages/*`) serta men-*generate* laporan coverage di tiap modul.
-4. Setelah testing selesai, ringkasan hasil testing akan ditampilkan di terminal dan disimpan di `coverage/summary.txt`. Laporan coverage gabungan tersedia di `coverage/html/index.html`, sedangkan laporan tiap modul tersedia di `packages/<nama_modul>/coverage/html/index.html` dan `coverage/app/html/index.html`.
-    - Setiap folder `coverage` modul juga berisi `lcov.info`, `test-results.json`, `test.log`, dan `summary.txt`.
-    - Untuk membuka laporan HTML otomatis di browser, jalankan `OPEN_REPORT=1 ./test.sh`.
-    - Untuk menjalankan testing hanya pada modul tertentu, contoh: `./test.sh packages/movie`.
+## Getting started
 
+### Prerequisites
+
+- Flutter SDK (FVM is configured via `.fvmrc` with Flutter `stable`).
+- Android SDK for Android builds; Xcode + CocoaPods for iOS builds on macOS.
+- `lcov` (optional, for HTML coverage reports).
+
+### 1. Install dependencies
+
+```bash
+fvm flutter pub get
+```
+
+If you do not use FVM, replace `fvm flutter` with `flutter`.
+
+### 2. Configure TMDB API key
+
+The app requires a TMDB API key at runtime. Do not hardcode API keys in source files or commit them to the repository.
+
+Copy the example config:
+
+```bash
+cp config/tmdb.example.json config/tmdb.json
+```
+
+Then fill in your key:
+
+```json
+{
+  "TMDB_API_KEY": "your_tmdb_api_key_here"
+}
+```
+
+`config/tmdb.json` is ignored by Git. At startup, `lib/injection.dart` validates that `TMDB_API_KEY` is present and throws a clear error if it is missing.
+
+### 3. Run the app
+
+```bash
+fvm flutter run --dart-define-from-file=config/tmdb.json
+```
+
+Or build an APK:
+
+```bash
+fvm flutter build apk --dart-define-from-file=config/tmdb.json
+```
+
+Without a config file, you can pass the key directly:
+
+```bash
+fvm flutter run --dart-define=TMDB_API_KEY=your_key
+```
+
+## Firebase setup
+
+Firebase is configured for Android and iOS using the `com.dicoding.ditonton` application ID. Generated files:
+
+- `lib/firebase_options.dart`
+- `android/app/google-services.json`
+- `ios/Runner/GoogleService-Info.plist`
+
+Android includes the Google Services and Crashlytics Gradle plugins. iOS deployment target is set to 15.0.
+
+### Crashlytics and Analytics behavior
+
+- Uncaught Flutter errors are sent to Crashlytics via `FlutterError.onError`.
+- Uncaught asynchronous errors are sent via `PlatformDispatcher.instance.onError`.
+- Screen views are logged automatically by `AnalyticsRouteObserver` from named routes.
+- Crashlytics collection is enabled in release builds and disabled in debug builds by default.
+
+To test Crashlytics in a debug build, enable collection with:
+
+```bash
+fvm flutter run --dart-define-from-file=config/tmdb.json \
+  --dart-define=ENABLE_CRASHLYTICS_IN_DEBUG=true
+```
+
+Trigger a crash/error, then close and reopen the app so Crashlytics can upload the report.
+
+### Using your own Firebase project
+
+Install the Firebase CLI and FlutterFire CLI, log in, then run from the repository root:
+
+```bash
+fvm dart pub global activate flutterfire_cli
+firebase login
+flutterfire configure --platforms android,ios
+```
+
+On macOS, run `pod install` in `ios/` after configuring Firebase. If you need Crashlytics dSYM upload for iOS release builds, run `flutterfire configure` on macOS to add the symbol-upload build phase.
+
+## Testing
+
+Tests do not require a TMDB API key or Firebase initialization; remote data source tests use a dummy `TmdbConfig`, and analytics tests avoid Firebase runtime setup.
+
+### Install lcov (optional, for HTML coverage)
+
+**Linux:**
+
+```bash
+sudo apt-get update -qq -y
+sudo apt-get install lcov -y
+```
+
+**macOS:**
+
+```bash
+brew install lcov
+```
+
+**Windows:** install [lcov via Chocolatey](https://community.chocolatey.org/packages/lcov):
+
+```powershell
+choco install lcov
+```
+
+Make sure `genhtml` is available in your `PATH` (or configure the `GENHTML` / `LCOV_HOME` environment variables as needed).
+
+### Run all tests
+
+```bash
+./test.sh
+```
+
+The script discovers the root app and every package under `packages/*`, runs `flutter pub get` and `flutter test --coverage` per module, and generates reports.
+
+For focused runs:
+
+```bash
+./test.sh packages/movie
+```
+
+To open the combined HTML coverage report automatically after testing:
+
+```bash
+OPEN_REPORT=1 ./test.sh
+```
+
+### Generated reports
+
+Each module keeps its own artifacts:
+
+- `packages/<module>/coverage/lcov.info`
+- `packages/<module>/coverage/html/index.html`
+- `packages/<module>/coverage/summary.txt`
+- `packages/<module>/coverage/test-results.json`
+- `packages/<module>/coverage/test.log`
+
+The root app module stores its own artifacts under `coverage/app/`.
+
+Combined output:
+
+- `coverage/summary.txt` — overall test summary table
+- `coverage/lcov.info` — merged coverage from all modules
+- `coverage/html/index.html` — combined HTML coverage report
+
+## Project structure
+
+```
+.
+├── lib/
+│   ├── main.dart
+│   ├── injection.dart
+│   ├── firebase_options.dart
+│   └── presentation/pages/
+├── packages/
+│   ├── core/
+│   │   ├── lib/
+│   │   └── test/
+│   ├── movie/
+│   │   ├── lib/
+│   │   └── test/
+│   ├── tv_series/
+│   │   ├── lib/
+│   │   └── test/
+│   └── analytics/
+│       ├── lib/
+│       └── test/
+├── test/                 # root app shell page tests
+├── config/
+│   └── tmdb.example.json
+├── android/
+├── ios/
+├── assets/
+├── test.sh
+└── pubspec.yaml
+```
