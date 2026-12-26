@@ -11,6 +11,13 @@ A modular Flutter application for browsing movies and TV series, built as a Dico
 - Offline watchlist backed by SQLite.
 - Firebase Analytics screen tracking and Crashlytics error reporting.
 
+## Network security
+
+TMDB API requests use SSL certificate pinning via `createPinnedHttpClient` in `packages/core/lib/network/pinned_http_client.dart`. The pinned certificate is `certificates/themoviedb_org.pem`, loaded at startup from Flutter assets and injected into the root `http.Client`.
+
+- The certificate is a leaf certificate for `*.themoviedb.org` valid until May 2027; replace the asset before certificate expiry or rotation.
+- Image requests to `image.tmdb.org` use `CachedNetworkImage` and are not covered by this API certificate pin.
+
 ## Architecture
 
 The project is split into independent Dart/Flutter packages:
@@ -224,6 +231,8 @@ Combined output:
 ├── test/                 # root app shell page tests
 ├── config/
 │   └── tmdb.example.json
+├── certificates/
+│   └── themoviedb_org.pem
 ├── android/
 ├── ios/
 ├── assets/

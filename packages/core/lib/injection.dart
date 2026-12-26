@@ -5,9 +5,10 @@ import 'package:http/http.dart' as http;
 void registerCore(
   GetIt locator, {
   List<TableSchema> schemas = const [],
+  http.Client? httpClient,
 }) {
   locator.registerLazySingleton<DatabaseHelper>(
     () => DatabaseHelper(schemas: schemas),
   );
-  locator.registerLazySingleton(() => http.Client());
+  locator.registerLazySingleton(() => httpClient ?? http.Client());
 }
