@@ -15,8 +15,7 @@ workflows:
     scripts:
       - name: Install lcov
         script: |
-          sudo apt-get update -qq
-          sudo apt-get install -y lcov
+          brew install lcov
 
       - name: Get Flutter packages
         script: |
