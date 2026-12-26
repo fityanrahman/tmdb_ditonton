@@ -1,0 +1,27 @@
+name: ditonton_movie
+description: Movie feature module for Ditonton.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cached_network_image: ^3.4.1
+  dartz: ^0.10.1
+  ditonton_core:
+    path: ../core
+  equatable: ^2.0.5
+  flutter_rating_bar: ^4.0.1
+  get_it: ^7.7.0
+  http: ^1.2.2
+  provider: ^6.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  build_runner: ^2.0.4
+  mockito: ^5.0.8
+  sqflite: ^2.3.3+1

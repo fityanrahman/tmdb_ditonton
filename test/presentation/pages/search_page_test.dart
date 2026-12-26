@@ -1,13 +1,13 @@
-import 'package:ditonton/common/state_enum.dart';
+import 'package:ditonton_core/common/state_enum.dart';
 import 'package:ditonton/presentation/pages/search_page.dart';
-import 'package:ditonton/presentation/provider/movie_search_notifier.dart';
-import 'package:ditonton/tv_series/presentation/provider/tv_series_search_notifier.dart';
+import 'package:ditonton_movie/presentation/provider/movie_search_notifier.dart';
+import 'package:ditonton_tv_series/presentation/provider/tv_series_search_notifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:provider/provider.dart';
 
-import '../../helpers/test_helper_tv.mocks.dart';
+import '../../helpers/shell_mocks.mocks.dart';
 
 void main() {
   late MockMovieSearchNotifier mockMovieSearchNotifier;

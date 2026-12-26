@@ -47,6 +47,9 @@ Jika kamu menerapkan modular pada project, Anda dapat memanfaatkan berkas `test.
     ```
     ./test.sh
     ```
-    Proses ini akan men-*generate* berkas `lcov.info` dan folder `coverage` terkait dengan laporan coverage.
-4. Tunggu proses testing selesai hingga muncul web terkait laporan coverage.
+    Proses ini akan menjalankan testing untuk semua modul (root app dan `packages/*`) serta men-*generate* laporan coverage di tiap modul.
+4. Setelah testing selesai, ringkasan hasil testing akan ditampilkan di terminal dan disimpan di `coverage/summary.txt`. Laporan coverage gabungan tersedia di `coverage/html/index.html`, sedangkan laporan tiap modul tersedia di `packages/<nama_modul>/coverage/html/index.html` dan `coverage/app/html/index.html`.
+    - Setiap folder `coverage` modul juga berisi `lcov.info`, `test-results.json`, `test.log`, dan `summary.txt`.
+    - Untuk membuka laporan HTML otomatis di browser, jalankan `OPEN_REPORT=1 ./test.sh`.
+    - Untuk menjalankan testing hanya pada modul tertentu, contoh: `./test.sh packages/movie`.
 
