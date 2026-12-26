@@ -1,0 +1,90 @@
+workflows:
+  android-release:
+    name: Android Release
+    instance_type: linux_x2
+    max_build_duration: 120
+    environment:
+      flutter: stable
+      groups:
+        # Secure Codemagic environment variable group containing:
+        # TMDB_API_KEY (marked as secure)
+        - tmdb
+    cache:
+      cache_paths:
+        - ~/.pub-cache
+    scripts:
+      - name: Install lcov
+        script: |
+          sudo apt-get update -qq
+          sudo apt-get install -y lcov
+
+      - name: Get Flutter packages
+        script: |
+          flutter pub get
+
+      - name: Run unit and widget tests
+        script: |
+          bash test.sh
+
+      - name: Build release APK
+        script: |
+          flutter build apk --release \
+            --dart-define=TMDB_API_KEY="$TMDB_API_KEY"
+
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+      - build/app/outputs/mapping/release/mapping.txt
+      - coverage/summary.txt
+
+  ios-release:
+    name: iOS Release
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    integrations:
+      # Create an App Store Connect integration with this exact name in Codemagic.
+      app_store_connect: app_store_connect
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        # Secure Codemagic environment variable group containing:
+        # TMDB_API_KEY (marked as secure)
+        - tmdb
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.dicoding.ditonton
+      vars:
+        BUNDLE_ID: com.dicoding.ditonton
+    cache:
+      cache_paths:
+        - ~/.pub-cache
+        - $HOME/Library/Caches/CocoaPods
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          flutter pub get
+
+      - name: Run unit and widget tests
+        script: |
+          bash test.sh
+
+      - name: Install CocoaPods dependencies
+        script: |
+          find . -name "Podfile" -execdir pod install \;
+
+      - name: Set up code signing
+        script: |
+          xcode-project use-profiles
+
+      - name: Build release IPA
+        script: |
+          flutter build ipa --release \
+            --dart-define=TMDB_API_KEY="$TMDB_API_KEY" \
+            --export-options-plist=/Users/builder/export_options.plist
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+      - coverage/summary.txt

@@ -1,5 +1,8 @@
 # Ditonton — Flutter Expert Project
 
+[![Codemagic Android build status](https://api.codemagic.io/apps/6b2fde92542dcb5162db67e2/android-release/status_badge.svg)](https://codemagic.io/app/6b2fde92542dcb5162db67e2/android-release/latest_build)
+[![Codemagic iOS build status](https://api.codemagic.io/apps/6b2fde92542dcb5162db67e2/ios-release/status_badge.svg)](https://codemagic.io/app/6b2fde92542dcb5162db67e2/ios-release/latest_build)
+
 A modular Flutter application for browsing movies and TV series, built as a Dicoding Flutter Expert submission project.
 
 ## Features
@@ -141,6 +144,24 @@ flutterfire configure --platforms android,ios
 
 On macOS, run `pod install` in `ios/` after configuring Firebase. If you need Crashlytics dSYM upload for iOS release builds, run `flutterfire configure` on macOS to add the symbol-upload build phase.
 
+## CI/CD with Codemagic
+
+`codemagic.yaml` defines two workflows:
+
+- **Android Release** (`linux_x2`): installs lcov, runs `bash test.sh`, and builds a release APK.
+- **iOS Release** (`mac_mini_m2`): runs tests, installs CocoaPods, sets up code signing, and builds a release IPA.
+
+### Required Codemagic setup
+
+1. Create an environment variable group named **`tmdb`** in Codemagic UI and add `TMDB_API_KEY` marked as **Secure**. Do not put the key in `codemagic.yaml`.
+2. For iOS signing, create an **App Store Connect** integration named **`app_store_connect`** (or update the integration name in `codemagic.yaml`).
+3. Make sure the app bundle ID is `com.dicoding.ditonton` in App Store Connect and that the Firebase config files (`lib/firebase_options.dart`, `android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist`) are present in the repository.
+4. Trigger the workflows manually in Codemagic, or add a `triggering` block in `codemagic.yaml` for push/tag builds.
+
+The TMDB key is passed to the build through `--dart-define=TMDB_API_KEY="$TMDB_API_KEY"`. Codemagic masks secure values in logs, but remember the key is still embedded in the compiled app binary. Integration tests are not part of the default CI workflows because they require an emulator/device; run them locally with the command in the Integration tests section.
+
+Note: the Android release build currently uses the signing configuration in `android/app/build.gradle` (debug signing). Configure a release keystore in Codemagic before publishing to Google Play. iOS signing requires an Apple Developer account and App Store Connect API key.
+
 ## Testing
 
 Unit and widget tests do not require a TMDB API key or Firebase initialization; remote data source tests use a dummy `TmdbConfig`, and analytics tests avoid Firebase runtime setup.
@@ -262,5 +283,6 @@ Integration tests do not require `TMDB_API_KEY` or Firebase runtime configuratio
 ├── ios/
 ├── assets/
 ├── test.sh
+├── codemagic.yaml
 └── pubspec.yaml
 ```
