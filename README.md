@@ -143,7 +143,7 @@ On macOS, run `pod install` in `ios/` after configuring Firebase. If you need Cr
 
 ## Testing
 
-Tests do not require a TMDB API key or Firebase initialization; remote data source tests use a dummy `TmdbConfig`, and analytics tests avoid Firebase runtime setup.
+Unit and widget tests do not require a TMDB API key or Firebase initialization; remote data source tests use a dummy `TmdbConfig`, and analytics tests avoid Firebase runtime setup.
 
 ### Install lcov (optional, for HTML coverage)
 
@@ -206,6 +206,30 @@ Combined output:
 - `coverage/lcov.info` — merged coverage from all modules
 - `coverage/html/index.html` — combined HTML coverage report
 
+### Integration tests
+
+The deterministic integration test runs the full app flow on a device/emulator using a fake TMDB client, no-op analytics/crashlytics, and real SQLite storage.
+
+It needs an Android emulator/device or iOS simulator/device (not run by `./test.sh`). List devices first:
+
+```bash
+fvm flutter devices
+```
+
+Run the integration test:
+
+```bash
+fvm flutter test integration_test/app_flow_test.dart -d <device-id>
+```
+
+Or run all integration tests:
+
+```bash
+fvm flutter test integration_test -d <device-id>
+```
+
+Integration tests do not require `TMDB_API_KEY` or Firebase runtime configuration. The test flow covers home movie sections, TV series switching, movie search, detail page, add/remove watchlist, and SQLite persistence.
+
 ## Project structure
 
 ```
@@ -228,7 +252,8 @@ Combined output:
 │   └── analytics/
 │       ├── lib/
 │       └── test/
-├── test/                 # root app shell page tests
+├── test/                 # root app unit and widget tests
+├── integration_test/     # device/emulator integration tests
 ├── config/
 │   └── tmdb.example.json
 ├── certificates/
