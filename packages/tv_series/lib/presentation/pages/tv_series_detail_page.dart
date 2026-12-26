@@ -2,9 +2,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:ditonton_core/common/constants.dart';
 import 'package:ditonton_core/domain/entities/genre.dart';
 import 'package:ditonton_core/common/state_enum.dart';
+import 'package:ditonton_tv_series/domain/entities/tv_series_detail/season.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_detail/tv_series_detail.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_list/tv_series.dart';
+import 'package:ditonton_tv_series/presentation/pages/tv_series_seasons_page.dart';
 import 'package:ditonton_tv_series/presentation/provider/tv_series_detail_notifier.dart';
+import 'package:ditonton_tv_series/presentation/widgets/tv_series_season_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:provider/provider.dart';
@@ -178,6 +181,31 @@ class DetailContent extends StatelessWidget {
                             Text(
                               tvSeries.overview,
                             ),
+                            if (tvSeries.seasons.isNotEmpty) ...[
+                              SizedBox(height: 16),
+                              Text(
+                                'Last season',
+                                style: kHeading6,
+                              ),
+                              SizedBox(height: 8),
+                              TvSeriesSeasonItem(
+                                season: _lastSeason(tvSeries.seasons),
+                              ),
+                              SizedBox(height: 8),
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    Navigator.pushNamed(
+                                      context,
+                                      TvSeriesSeasonsPage.ROUTE_NAME,
+                                      arguments: tvSeries.seasons,
+                                    );
+                                  },
+                                  child: Text('View All Season'),
+                                ),
+                              ),
+                            ],
                             SizedBox(height: 16),
                             Text(
                               'Recommendations',
@@ -273,6 +301,14 @@ class DetailContent extends StatelessWidget {
         )
       ],
     );
+  }
+
+  Season _lastSeason(List<Season> seasons) {
+    return seasons.reduce((current, next) {
+      final currentNumber = current.seasonNumber ?? 0;
+      final nextNumber = next.seasonNumber ?? 0;
+      return nextNumber >= currentNumber ? next : current;
+    });
   }
 
   String _showGenres(List<Genre> genres) {

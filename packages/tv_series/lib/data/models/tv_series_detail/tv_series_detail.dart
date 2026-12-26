@@ -1,4 +1,6 @@
 import 'package:ditonton_core/data/models/genre_model.dart';
+import 'package:ditonton_tv_series/domain/entities/tv_series_detail/season.dart'
+    as domain;
 import 'package:ditonton_tv_series/domain/entities/tv_series_detail/tv_series_detail.dart';
 
 class TvSeriesDetailModel {
@@ -214,6 +216,8 @@ class TvSeriesDetailModel {
       title: this.name ?? '',
       voteAverage: this.voteAverage ?? 0,
       voteCount: this.voteCount ?? 0,
+      seasons:
+          this.seasons?.map((season) => season.toEntity()).toList() ?? const [],
     );
   }
 }
@@ -388,6 +392,17 @@ class Season {
     "season_number": seasonNumber,
     "vote_average": voteAverage,
   };
+
+  domain.Season toEntity() => domain.Season(
+    airDate: airDate,
+    episodeCount: episodeCount,
+    id: id,
+    name: name,
+    overview: overview,
+    posterPath: posterPath,
+    seasonNumber: seasonNumber,
+    voteAverage: voteAverage,
+  );
 }
 
 class SpokenLanguage {

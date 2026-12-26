@@ -1,5 +1,8 @@
 import 'package:ditonton_core/domain/entities/genre.dart';
+import 'package:ditonton_tv_series/domain/entities/tv_series_detail/season.dart';
 import 'package:equatable/equatable.dart';
+
+export 'package:ditonton_tv_series/domain/entities/tv_series_detail/season.dart';
 
 class TvSeriesDetail extends Equatable {
   TvSeriesDetail({
@@ -13,6 +16,7 @@ class TvSeriesDetail extends Equatable {
     required this.title,
     required this.voteAverage,
     required this.voteCount,
+    this.seasons = const [],
   });
 
   final bool adult;
@@ -25,6 +29,7 @@ class TvSeriesDetail extends Equatable {
   final String title;
   final double voteAverage;
   final int voteCount;
+  final List<Season> seasons;
 
   @override
   List<Object?> get props => [
@@ -38,5 +43,6 @@ class TvSeriesDetail extends Equatable {
     title,
     voteAverage,
     voteCount,
+    seasons,
   ];
 }
