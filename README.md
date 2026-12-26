@@ -4,6 +4,30 @@ Repository ini merupakan starter project submission kelas Flutter Expert Dicodin
 
 ---
 
+## Konfigurasi API TMDB
+
+Aplikasi membutuhkan API key TMDB saat dijalankan. Jangan menuliskan API key langsung di kode atau meng-commit-nya ke repository.
+
+1. Salin `config/tmdb.example.json` menjadi `config/tmdb.json`, lalu isi dengan API key TMDB milikmu:
+   ```json
+   {
+     "TMDB_API_KEY": "your_tmdb_api_key_here"
+   }
+   ```
+   File `config/tmdb.json` sudah masuk `.gitignore`.
+
+2. Jalankan atau build aplikasi dengan `--dart-define-from-file`:
+   ```bash
+   fvm flutter run --dart-define-from-file=config/tmdb.json
+   ```
+   atau untuk build APK:
+   ```bash
+   fvm flutter build apk --dart-define-from-file=config/tmdb.json
+   ```
+   Alternatif tanpa file: `--dart-define=TMDB_API_KEY=your_key`.
+
+Testing tidak membutuhkan API key karena data source tests menggunakan konfigurasi dummy.
+
 ## Tips Submission Awal
 
 Pastikan untuk memeriksa kembali seluruh hasil testing pada submissionmu sebelum dikirimkan. Karena kriteria pada submission ini akan diperiksa setelah seluruh berkas testing berhasil dijalankan.

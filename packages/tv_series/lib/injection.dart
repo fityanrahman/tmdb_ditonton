@@ -1,3 +1,4 @@
+import 'package:ditonton_core/config/tmdb_config.dart';
 import 'package:ditonton_tv_series/data/datasources/tv_series_local_data_source.dart';
 import 'package:ditonton_tv_series/data/datasources/tv_series_remote_data_source.dart';
 import 'package:ditonton_tv_series/data/repositories/tv_series_repository_impl.dart';
@@ -20,7 +21,7 @@ import 'package:ditonton_tv_series/presentation/cubit/tv_series_list_cubit.dart'
 import 'package:ditonton_tv_series/presentation/cubit/watchlist_tv_series_cubit.dart';
 import 'package:get_it/get_it.dart';
 
-void registerTvSeriesModule(GetIt locator) {
+void registerTvSeriesModule(GetIt locator, {required TmdbConfig tmdbConfig}) {
   // blocs & cubits
   locator.registerFactory(
     () => TvSeriesListCubit(
@@ -42,9 +43,7 @@ void registerTvSeriesModule(GetIt locator) {
       removeWatchlist: locator(),
     ),
   );
-  locator.registerFactory(
-    () => TvSeriesSearchBloc(searchTvSeries: locator()),
-  );
+  locator.registerFactory(() => TvSeriesSearchBloc(searchTvSeries: locator()));
   locator.registerFactory(
     () => WatchlistTvSeriesCubit(getWatchlistTvSeries: locator()),
   );
@@ -71,7 +70,8 @@ void registerTvSeriesModule(GetIt locator) {
 
   // data sources
   locator.registerLazySingleton<TvSeriesRemoteDataSource>(
-    () => TvSeriesRemoteDataSourceImpl(client: locator()),
+    () =>
+        TvSeriesRemoteDataSourceImpl(client: locator(), tmdbConfig: tmdbConfig),
   );
   locator.registerLazySingleton<TvSeriesLocalDataSource>(
     () => TvSeriesLocalDataSourceImpl(databaseHelper: locator()),

@@ -1,3 +1,4 @@
+import 'package:ditonton_core/config/tmdb_config.dart';
 import 'package:ditonton_movie/data/datasources/movie_local_data_source.dart';
 import 'package:ditonton_movie/data/datasources/movie_remote_data_source.dart';
 import 'package:ditonton_movie/data/repositories/movie_repository_impl.dart';
@@ -20,7 +21,7 @@ import 'package:ditonton_movie/presentation/cubit/top_rated_movies_cubit.dart';
 import 'package:ditonton_movie/presentation/cubit/watchlist_movie_cubit.dart';
 import 'package:get_it/get_it.dart';
 
-void registerMovieModule(GetIt locator) {
+void registerMovieModule(GetIt locator, {required TmdbConfig tmdbConfig}) {
   // blocs & cubits
   locator.registerFactory(
     () => MovieListCubit(
@@ -69,7 +70,7 @@ void registerMovieModule(GetIt locator) {
 
   // data sources
   locator.registerLazySingleton<MovieRemoteDataSource>(
-    () => MovieRemoteDataSourceImpl(client: locator()),
+    () => MovieRemoteDataSourceImpl(client: locator(), tmdbConfig: tmdbConfig),
   );
   locator.registerLazySingleton<MovieLocalDataSource>(
     () => MovieLocalDataSourceImpl(databaseHelper: locator()),

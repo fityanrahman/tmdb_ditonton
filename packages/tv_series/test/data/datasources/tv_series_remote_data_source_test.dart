@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ditonton_core/common/exception.dart';
+import 'package:ditonton_core/config/tmdb_config.dart';
 import 'package:ditonton_tv_series/data/datasources/tv_series_remote_data_source.dart';
 import 'package:ditonton_tv_series/data/models/tv_series_detail/tv_series_detail.dart';
 import 'package:ditonton_tv_series/data/models/tv_series_list/tv_series_response.dart';
@@ -12,15 +13,24 @@ import '../../helpers/test_helper_tv.mocks.dart';
 import '../../json_reader.dart';
 
 void main() {
-  const API_KEY = 'api_key=2174d146bb9c0eab47529b2e77d6b526';
-  const BASE_URL = 'https://api.themoviedb.org/3';
+  const testTmdbConfig = TmdbConfig(apiKey: 'test-api-key');
+
+  Uri _expectedUri(String path, [Map<String, String>? query]) {
+    return Uri.https('api.themoviedb.org', '/3$path', {
+      'api_key': testTmdbConfig.apiKey,
+      if (query != null) ...query,
+    });
+  }
 
   late TvSeriesRemoteDataSourceImpl dataSource;
   late MockHttpClient mockHttpClient;
 
   setUp(() {
     mockHttpClient = MockHttpClient();
-    dataSource = TvSeriesRemoteDataSourceImpl(client: mockHttpClient);
+    dataSource = TvSeriesRemoteDataSourceImpl(
+      client: mockHttpClient,
+      tmdbConfig: testTmdbConfig,
+    );
   });
 
   group('get Now Playing TV Series', () {
@@ -28,30 +38,33 @@ void main() {
       json.decode(readJson('dummy_data/tv_series_now_playing.json')),
     ).tvSeriesList;
 
-    test('should return list of TvSeries Model when response code is 200',
-        () async {
-      when(mockHttpClient
-              .get(Uri.parse('$BASE_URL/tv/airing_today?$API_KEY')))
-          .thenAnswer((_) async => http.Response(
-                readJson('dummy_data/tv_series_now_playing.json'),
-                200,
-              ));
+    test(
+      'should return list of TvSeries Model when response code is 200',
+      () async {
+        when(mockHttpClient.get(_expectedUri('/tv/airing_today'))).thenAnswer(
+          (_) async => http.Response(
+            readJson('dummy_data/tv_series_now_playing.json'),
+            200,
+          ),
+        );
 
-      final result = await dataSource.getNowPlayingTvSeries();
+        final result = await dataSource.getNowPlayingTvSeries();
 
-      expect(result, equals(tTvSeriesList));
-    });
+        expect(result, equals(tTvSeriesList));
+      },
+    );
 
-    test('should throw ServerException when response code is 404 or other',
-        () async {
-      when(mockHttpClient
-              .get(Uri.parse('$BASE_URL/tv/airing_today?$API_KEY')))
-          .thenAnswer((_) async => http.Response('Not Found', 404));
+    test(
+      'should throw ServerException when response code is 404 or other',
+      () async {
+        when(mockHttpClient.get(_expectedUri('/tv/airing_today')))
+            .thenAnswer((_) async => http.Response('Not Found', 404));
 
-      final call = dataSource.getNowPlayingTvSeries();
+        final call = dataSource.getNowPlayingTvSeries();
 
-      expect(() => call, throwsA(isA<ServerException>()));
-    });
+        expect(() => call, throwsA(isA<ServerException>()));
+      },
+    );
   });
 
   group('get Popular TV Series', () {
@@ -59,28 +72,31 @@ void main() {
       json.decode(readJson('dummy_data/tv_series_popular.json')),
     ).tvSeriesList;
 
-    test('should return list of tv series when response is success (200)',
-        () async {
-      when(mockHttpClient.get(Uri.parse('$BASE_URL/tv/popular?$API_KEY')))
-          .thenAnswer((_) async => http.Response(
-                readJson('dummy_data/tv_series_popular.json'),
-                200,
-              ));
+    test(
+      'should return list of tv series when response is success (200)',
+      () async {
+        when(mockHttpClient.get(_expectedUri('/tv/popular'))).thenAnswer(
+          (_) async =>
+              http.Response(readJson('dummy_data/tv_series_popular.json'), 200),
+        );
 
-      final result = await dataSource.getPopularTvSeries();
+        final result = await dataSource.getPopularTvSeries();
 
-      expect(result, tTvSeriesList);
-    });
+        expect(result, tTvSeriesList);
+      },
+    );
 
-    test('should throw ServerException when response code is 404 or other',
-        () async {
-      when(mockHttpClient.get(Uri.parse('$BASE_URL/tv/popular?$API_KEY')))
-          .thenAnswer((_) async => http.Response('Not Found', 404));
+    test(
+      'should throw ServerException when response code is 404 or other',
+      () async {
+        when(mockHttpClient.get(_expectedUri('/tv/popular')))
+            .thenAnswer((_) async => http.Response('Not Found', 404));
 
-      final call = dataSource.getPopularTvSeries();
+        final call = dataSource.getPopularTvSeries();
 
-      expect(() => call, throwsA(isA<ServerException>()));
-    });
+        expect(() => call, throwsA(isA<ServerException>()));
+      },
+    );
   });
 
   group('get Top Rated TV Series', () {
@@ -89,26 +105,27 @@ void main() {
     ).tvSeriesList;
 
     test('should return list of tv series when response code is 200', () async {
-      when(mockHttpClient.get(Uri.parse('$BASE_URL/tv/top_rated?$API_KEY')))
-          .thenAnswer((_) async => http.Response(
-                readJson('dummy_data/tv_series_top_rated.json'),
-                200,
-              ));
+      when(mockHttpClient.get(_expectedUri('/tv/top_rated'))).thenAnswer(
+        (_) async =>
+            http.Response(readJson('dummy_data/tv_series_top_rated.json'), 200),
+      );
 
       final result = await dataSource.getTopRatedTvSeries();
 
       expect(result, tTvSeriesList);
     });
 
-    test('should throw ServerException when response code other than 200',
-        () async {
-      when(mockHttpClient.get(Uri.parse('$BASE_URL/tv/top_rated?$API_KEY')))
-          .thenAnswer((_) async => http.Response('Not Found', 404));
+    test(
+      'should throw ServerException when response code other than 200',
+      () async {
+        when(mockHttpClient.get(_expectedUri('/tv/top_rated')))
+            .thenAnswer((_) async => http.Response('Not Found', 404));
 
-      final call = dataSource.getTopRatedTvSeries();
+        final call = dataSource.getTopRatedTvSeries();
 
-      expect(() => call, throwsA(isA<ServerException>()));
-    });
+        expect(() => call, throwsA(isA<ServerException>()));
+      },
+    );
   });
 
   group('get TV Series Detail', () {
@@ -118,26 +135,27 @@ void main() {
     ).toEntity();
 
     test('should return tv series detail when response code is 200', () async {
-      when(mockHttpClient.get(Uri.parse('$BASE_URL/tv/$tId?$API_KEY')))
-          .thenAnswer((_) async => http.Response(
-                readJson('dummy_data/tv_series_detail.json'),
-                200,
-              ));
+      when(mockHttpClient.get(_expectedUri('/tv/$tId'))).thenAnswer(
+        (_) async =>
+            http.Response(readJson('dummy_data/tv_series_detail.json'), 200),
+      );
 
       final result = await dataSource.getTvSeriesDetail(tId);
 
       expect(result.toEntity(), equals(tTvSeriesDetail));
     });
 
-    test('should throw ServerException when response code is 404 or other',
-        () async {
-      when(mockHttpClient.get(Uri.parse('$BASE_URL/tv/$tId?$API_KEY')))
-          .thenAnswer((_) async => http.Response('Not Found', 404));
+    test(
+      'should throw ServerException when response code is 404 or other',
+      () async {
+        when(mockHttpClient.get(_expectedUri('/tv/$tId')))
+            .thenAnswer((_) async => http.Response('Not Found', 404));
 
-      final call = dataSource.getTvSeriesDetail(tId);
+        final call = dataSource.getTvSeriesDetail(tId);
 
-      expect(() => call, throwsA(isA<ServerException>()));
-    });
+        expect(() => call, throwsA(isA<ServerException>()));
+      },
+    );
   });
 
   group('get TV Series Recommendations', () {
@@ -147,28 +165,30 @@ void main() {
     ).tvSeriesList;
 
     test('should return list of tv series when response code is 200', () async {
-      when(mockHttpClient
-              .get(Uri.parse('$BASE_URL/tv/$tId/recommendations?$API_KEY')))
-          .thenAnswer((_) async => http.Response(
-                readJson('dummy_data/tv_series_recommendations.json'),
-                200,
-              ));
+      when(mockHttpClient.get(_expectedUri('/tv/$tId/recommendations')))
+          .thenAnswer(
+            (_) async => http.Response(
+              readJson('dummy_data/tv_series_recommendations.json'),
+              200,
+            ),
+          );
 
       final result = await dataSource.getTvSeriesRecommendations(tId);
 
       expect(result, equals(tTvSeriesList));
     });
 
-    test('should throw ServerException when response code is 404 or other',
-        () async {
-      when(mockHttpClient
-              .get(Uri.parse('$BASE_URL/tv/$tId/recommendations?$API_KEY')))
-          .thenAnswer((_) async => http.Response('Not Found', 404));
+    test(
+      'should throw ServerException when response code is 404 or other',
+      () async {
+        when(mockHttpClient.get(_expectedUri('/tv/$tId/recommendations')))
+            .thenAnswer((_) async => http.Response('Not Found', 404));
 
-      final call = dataSource.getTvSeriesRecommendations(tId);
+        final call = dataSource.getTvSeriesRecommendations(tId);
 
-      expect(() => call, throwsA(isA<ServerException>()));
-    });
+        expect(() => call, throwsA(isA<ServerException>()));
+      },
+    );
   });
 
   group('search TV Series', () {
@@ -178,27 +198,28 @@ void main() {
     ).tvSeriesList;
 
     test('should return list of tv series when response code is 200', () async {
-      when(mockHttpClient
-              .get(Uri.parse('$BASE_URL/search/tv?$API_KEY&query=$tQuery')))
-          .thenAnswer((_) async => http.Response(
-                readJson('dummy_data/search_tv_series.json'),
-                200,
-              ));
+      when(
+        mockHttpClient.get(_expectedUri('/search/tv', {'query': tQuery})),
+      ).thenAnswer(
+        (_) async =>
+            http.Response(readJson('dummy_data/search_tv_series.json'), 200),
+      );
 
       final result = await dataSource.searchTvSeries(tQuery);
 
       expect(result, tSearchResult);
     });
 
-    test('should throw ServerException when response code is other than 200',
-        () async {
-      when(mockHttpClient
-              .get(Uri.parse('$BASE_URL/search/tv?$API_KEY&query=$tQuery')))
-          .thenAnswer((_) async => http.Response('Not Found', 404));
+    test(
+      'should throw ServerException when response code is other than 200',
+      () async {
+        when(mockHttpClient.get(_expectedUri('/search/tv', {'query': tQuery})))
+            .thenAnswer((_) async => http.Response('Not Found', 404));
 
-      final call = dataSource.searchTvSeries(tQuery);
+        final call = dataSource.searchTvSeries(tQuery);
 
-      expect(() => call, throwsA(isA<ServerException>()));
-    });
+        expect(() => call, throwsA(isA<ServerException>()));
+      },
+    );
   });
 }

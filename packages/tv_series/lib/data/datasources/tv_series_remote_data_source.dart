@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ditonton_core/common/exception.dart';
+import 'package:ditonton_core/config/tmdb_config.dart';
 import 'package:ditonton_tv_series/data/models/tv_series_detail/tv_series_detail.dart';
 import 'package:ditonton_tv_series/data/models/tv_series_list/tv_series_model.dart';
 import 'package:ditonton_tv_series/data/models/tv_series_list/tv_series_response.dart';
@@ -15,90 +16,61 @@ abstract class TvSeriesRemoteDataSource {
   Future<List<TvSeriesModel>> searchTvSeries(String query);
 }
 
-
 class TvSeriesRemoteDataSourceImpl implements TvSeriesRemoteDataSource {
-  static const API_KEY = 'api_key=2174d146bb9c0eab47529b2e77d6b526';
-  static const BASE_URL = 'https://api.themoviedb.org/3';
-
   final http.Client client;
+  final TmdbConfig tmdbConfig;
 
-  TvSeriesRemoteDataSourceImpl({required this.client});
+  TvSeriesRemoteDataSourceImpl({
+    required this.client,
+    required this.tmdbConfig,
+  });
+
+  Future<http.Response> _get(
+    String path, [
+    Map<String, String>? queryParameters,
+  ]) async {
+    final response = await client.get(
+      tmdbConfig.buildUri(path, queryParameters),
+    );
+    if (response.statusCode == 200) {
+      return response;
+    }
+    throw ServerException();
+  }
 
   @override
   Future<List<TvSeriesModel>> getNowPlayingTvSeries() async {
-    final response = await client.get(
-      Uri.parse('$BASE_URL/tv/airing_today?$API_KEY'),
-    );
-
-    if (response.statusCode == 200) {
-      return TvSeriesResponse.fromJson(json.decode(response.body)).tvSeriesList;
-    } else {
-      throw ServerException();
-    }
+    final response = await _get('/tv/airing_today');
+    return TvSeriesResponse.fromJson(jsonDecode(response.body)).tvSeriesList;
   }
 
   @override
   Future<TvSeriesDetailModel> getTvSeriesDetail(int id) async {
-    final response = await client.get(
-      Uri.parse('$BASE_URL/tv/$id?$API_KEY'),
-    );
-
-    if (response.statusCode == 200) {
-      return TvSeriesDetailModel.fromJson(json.decode(response.body));
-    } else {
-      throw ServerException();
-    }
+    final response = await _get('/tv/$id');
+    return TvSeriesDetailModel.fromJson(jsonDecode(response.body));
   }
 
   @override
   Future<List<TvSeriesModel>> getTvSeriesRecommendations(int id) async {
-    final response = await client.get(
-      Uri.parse('$BASE_URL/tv/$id/recommendations?$API_KEY'),
-    );
-
-    if (response.statusCode == 200) {
-      return TvSeriesResponse.fromJson(json.decode(response.body)).tvSeriesList;
-    } else {
-      throw ServerException();
-    }
+    final response = await _get('/tv/$id/recommendations');
+    return TvSeriesResponse.fromJson(jsonDecode(response.body)).tvSeriesList;
   }
 
   @override
   Future<List<TvSeriesModel>> getPopularTvSeries() async {
-    final response = await client.get(
-      Uri.parse('$BASE_URL/tv/popular?$API_KEY'),
-    );
-
-    if (response.statusCode == 200) {
-      return TvSeriesResponse.fromJson(json.decode(response.body)).tvSeriesList;
-    } else {
-      throw ServerException();
-    }
+    final response = await _get('/tv/popular');
+    return TvSeriesResponse.fromJson(jsonDecode(response.body)).tvSeriesList;
   }
 
   @override
   Future<List<TvSeriesModel>> getTopRatedTvSeries() async {
-    final response = await client.get(
-      Uri.parse('$BASE_URL/tv/top_rated?$API_KEY'),
-    );
-
-    if (response.statusCode == 200) {
-      return TvSeriesResponse.fromJson(json.decode(response.body)).tvSeriesList;
-    } else {
-      throw ServerException();
-    }
+    final response = await _get('/tv/top_rated');
+    return TvSeriesResponse.fromJson(jsonDecode(response.body)).tvSeriesList;
   }
 
   @override
   Future<List<TvSeriesModel>> searchTvSeries(String query) async {
-    final response = await client.get(
-      Uri.parse('$BASE_URL/search/tv?$API_KEY&query=$query'),
-    );
-
-    if (response.statusCode == 200) {
-      return TvSeriesResponse.fromJson(json.decode(response.body)).tvSeriesList;
-    } else {
-      throw ServerException();
-    }
+    final response = await _get('/search/tv', {'query': query});
+    return TvSeriesResponse.fromJson(jsonDecode(response.body)).tvSeriesList;
   }
 }
