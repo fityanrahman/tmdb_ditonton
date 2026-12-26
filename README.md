@@ -1,7 +1,9 @@
 # Ditonton — Flutter Expert Project
 
-[![Codemagic Android build status](https://api.codemagic.io/apps/6b2fde92542dcb5162db67e2/android-release/status_badge.svg)](https://codemagic.io/app/6b2fde92542dcb5162db67e2/android-release/latest_build)
-[![Codemagic iOS build status](https://api.codemagic.io/apps/6b2fde92542dcb5162db67e2/ios-release/status_badge.svg)](https://codemagic.io/app/6b2fde92542dcb5162db67e2/ios-release/latest_build)
+[![Codemagic build status](https://api.codemagic.io/apps/6b2fde92542dcb5162db67e2/6b2fde92542dcb5162db67e1/status_badge.svg)](https://codemagic.io/app/6b2fde92542dcb5162db67e2/6b2fde92542dcb5162db67e1/latest_build)
+
+<!-- [![Codemagic Android build status](https://api.codemagic.io/apps/6b2fde92542dcb5162db67e2/android-release/status_badge.svg)](https://codemagic.io/app/6b2fde92542dcb5162db67e2/android-release/latest_build)
+[![Codemagic iOS build status](https://api.codemagic.io/apps/6b2fde92542dcb5162db67e2/ios-release/status_badge.svg)](https://codemagic.io/app/6b2fde92542dcb5162db67e2/ios-release/latest_build) -->
 
 A modular Flutter application for browsing movies and TV series, built as a Dicoding Flutter Expert submission project.
 
