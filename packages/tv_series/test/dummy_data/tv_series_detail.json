@@ -29,7 +29,28 @@
   "poster_path": "/poster.jpg",
   "production_companies": [],
   "production_countries": [],
-  "seasons": [],
+  "seasons": [
+    {
+      "air_date": "2008-01-20",
+      "episode_count": 7,
+      "id": 3572,
+      "name": "Season 1",
+      "overview": "Season 1 overview",
+      "poster_path": "/season1.jpg",
+      "season_number": 1,
+      "vote_average": 8.0
+    },
+    {
+      "air_date": "2013-09-29",
+      "episode_count": 16,
+      "id": 62161,
+      "name": "Season 5",
+      "overview": "Season 5 overview",
+      "poster_path": "/season5.jpg",
+      "season_number": 5,
+      "vote_average": 9.0
+    }
+  ],
   "spoken_languages": [],
   "status": "Ended",
   "tagline": "Tagline",

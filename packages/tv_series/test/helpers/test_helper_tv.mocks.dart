@@ -1105,20 +1105,20 @@ class MockTvSeriesDetailNotifier extends _i1.Mock
   ) as _i12.RemoveWatchlist);
 
   @override
-  _i13.TvSeriesDetail get movie => (super.noSuchMethod(
-    Invocation.getter(#movie),
-    returnValue: _FakeTvSeriesDetail_11(this, Invocation.getter(#movie)),
+  _i13.TvSeriesDetail get tvSeries => (super.noSuchMethod(
+    Invocation.getter(#tvSeries),
+    returnValue: _FakeTvSeriesDetail_11(this, Invocation.getter(#tvSeries)),
   ) as _i13.TvSeriesDetail);
 
   @override
-  _i28.RequestState get movieState => (super.noSuchMethod(
-    Invocation.getter(#movieState),
+  _i28.RequestState get tvSeriesState => (super.noSuchMethod(
+    Invocation.getter(#tvSeriesState),
     returnValue: _i28.RequestState.Empty,
   ) as _i28.RequestState);
 
   @override
-  List<_i19.TvSeries> get movieRecommendations => (super.noSuchMethod(
-    Invocation.getter(#movieRecommendations),
+  List<_i19.TvSeries> get tvSeriesRecommendations => (super.noSuchMethod(
+    Invocation.getter(#tvSeriesRecommendations),
     returnValue: <_i19.TvSeries>[],
   ) as List<_i19.TvSeries>);
 
