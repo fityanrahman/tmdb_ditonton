@@ -59,7 +59,7 @@ void main() {
 
       provider.fetchTvSeriesDetail(tId);
 
-      expect(provider.movieState, RequestState.Loading);
+      expect(provider.tvSeriesState, RequestState.Loading);
       expect(listenerCallCount, 1);
     });
 
@@ -68,8 +68,8 @@ void main() {
 
       await provider.fetchTvSeriesDetail(tId);
 
-      expect(provider.movieState, RequestState.Loaded);
-      expect(provider.movie, testTvSeriesDetail);
+      expect(provider.tvSeriesState, RequestState.Loaded);
+      expect(provider.tvSeries, testTvSeriesDetail);
       expect(listenerCallCount, 3);
     });
 
@@ -80,8 +80,8 @@ void main() {
 
       await provider.fetchTvSeriesDetail(tId);
 
-      expect(provider.movieState, RequestState.Loaded);
-      expect(provider.movieRecommendations, testTvSeriesList);
+      expect(provider.tvSeriesState, RequestState.Loaded);
+      expect(provider.tvSeriesRecommendations, testTvSeriesList);
     });
   });
 
@@ -92,7 +92,7 @@ void main() {
       await provider.fetchTvSeriesDetail(tId);
 
       verify(mockGetTvSeriesRecommendations.execute(tId));
-      expect(provider.movieRecommendations, testTvSeriesList);
+      expect(provider.tvSeriesRecommendations, testTvSeriesList);
     });
 
     test('should update recommendation state when data is gotten successfully',
@@ -102,7 +102,7 @@ void main() {
       await provider.fetchTvSeriesDetail(tId);
 
       expect(provider.recommendationState, RequestState.Loaded);
-      expect(provider.movieRecommendations, testTvSeriesList);
+      expect(provider.tvSeriesRecommendations, testTvSeriesList);
     });
 
     test('should update error message when request is unsuccessful', () async {
@@ -185,7 +185,7 @@ void main() {
 
       await provider.fetchTvSeriesDetail(tId);
 
-      expect(provider.movieState, RequestState.Error);
+      expect(provider.tvSeriesState, RequestState.Error);
       expect(provider.message, 'Server Failure');
       expect(listenerCallCount, 2);
     });
