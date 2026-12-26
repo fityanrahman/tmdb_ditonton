@@ -148,7 +148,7 @@ On macOS, run `pod install` in `ios/` after configuring Firebase. If you need Cr
 
 `codemagic.yaml` defines two workflows:
 
-- **Android Release** (`linux_x2`): installs lcov, runs `bash test.sh`, and builds a release APK.
+- **Android Release** (`mac_mini_m2`, Java 21): installs lcov, runs `bash test.sh`, and builds a release APK.
 - **iOS Release** (`mac_mini_m2`): runs tests, installs CocoaPods, sets up code signing, and builds a release IPA.
 
 ### Required Codemagic setup

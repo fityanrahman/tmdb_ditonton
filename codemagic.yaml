@@ -5,6 +5,7 @@ workflows:
     max_build_duration: 60
     environment:
       flutter: stable
+      java: 21
       groups:
         # Secure Codemagic environment variable group containing:
         # TMDB_API_KEY (marked as secure)
