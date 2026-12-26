@@ -1,30 +1,47 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:ditonton_core/common/state_enum.dart';
+import 'package:dartz/dartz.dart';
+import 'package:ditonton_core/common/failure.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_detail/season.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_detail/tv_series_detail.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_list/tv_series.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_detail/tv_series_detail_bloc.dart';
 import 'package:ditonton_tv_series/presentation/pages/tv_series_detail_page.dart';
 import 'package:ditonton_tv_series/presentation/pages/tv_series_seasons_page.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_detail_notifier.dart';
 import 'package:ditonton_tv_series/presentation/widgets/tv_series_season_item.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
 import '../../dummy_data/tv_series_dummy_objects.dart';
 import '../../helpers/test_helper_tv.mocks.dart';
 
 void main() {
-  late MockTvSeriesDetailNotifier mockNotifier;
+  late MockGetTvSeriesDetail mockGetTvSeriesDetail;
+  late MockGetTvSeriesRecommendations mockGetTvSeriesRecommendations;
+  late MockGetWatchListStatus mockGetWatchListStatus;
+  late MockSaveWatchlist mockSaveWatchlist;
+  late MockRemoveWatchlist mockRemoveWatchlist;
 
   setUp(() {
-    mockNotifier = MockTvSeriesDetailNotifier();
+    mockGetTvSeriesDetail = MockGetTvSeriesDetail();
+    mockGetTvSeriesRecommendations = MockGetTvSeriesRecommendations();
+    mockGetWatchListStatus = MockGetWatchListStatus();
+    mockSaveWatchlist = MockSaveWatchlist();
+    mockRemoveWatchlist = MockRemoveWatchlist();
   });
 
+  TvSeriesDetailBloc _buildBloc() => TvSeriesDetailBloc(
+        getTvSeriesDetail: mockGetTvSeriesDetail,
+        getTvSeriesRecommendations: mockGetTvSeriesRecommendations,
+        getWatchListStatus: mockGetWatchListStatus,
+        saveWatchlist: mockSaveWatchlist,
+        removeWatchlist: mockRemoveWatchlist,
+      );
+
   Widget _makeTestableWidget(Widget body) {
-    return ChangeNotifierProvider<TvSeriesDetailNotifier>.value(
-      value: mockNotifier,
+    return BlocProvider<TvSeriesDetailBloc>(
+      create: (_) => _buildBloc(),
       child: MaterialApp(
         home: body,
         onGenerateRoute: (settings) {
@@ -42,53 +59,57 @@ void main() {
     );
   }
 
-  void _arrangeLoaded(TvSeriesDetail tvSeries) {
-    when(mockNotifier.tvSeriesState).thenReturn(RequestState.Loaded);
-    when(mockNotifier.tvSeries).thenReturn(tvSeries);
-    when(mockNotifier.recommendationState).thenReturn(RequestState.Loaded);
-    when(mockNotifier.tvSeriesRecommendations).thenReturn(<TvSeries>[]);
+  void _arrangeLoaded(
+    TvSeriesDetail tvSeries, {
+    required bool isAdded,
+  }) {
+    when(mockGetTvSeriesDetail.execute(1))
+        .thenAnswer((_) async => Right(tvSeries));
+    when(mockGetTvSeriesRecommendations.execute(1))
+        .thenAnswer((_) async => Right(<TvSeries>[]));
+    when(mockGetWatchListStatus.execute(1))
+        .thenAnswer((_) async => isAdded);
+  }
+
+  Future<void> _pumpDetail(WidgetTester tester) async {
+    await tester.pumpWidget(_makeTestableWidget(TvSeriesDetailPage(id: 1)));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
   }
 
   testWidgets(
       'Watchlist button should display add icon when tv series not added to watchlist',
       (WidgetTester tester) async {
-    _arrangeLoaded(testTvSeriesDetail);
-    when(mockNotifier.isAddedToWatchlist).thenReturn(false);
+    _arrangeLoaded(testTvSeriesDetail, isAdded: false);
 
-    final watchlistButtonIcon = find.byIcon(Icons.add);
+    await _pumpDetail(tester);
 
-    await tester.pumpWidget(_makeTestableWidget(TvSeriesDetailPage(id: 1)));
-
-    expect(watchlistButtonIcon, findsOneWidget);
+    expect(find.byIcon(Icons.add), findsOneWidget);
   });
 
   testWidgets(
       'Watchlist button should display check icon when tv series is added to watchlist',
       (WidgetTester tester) async {
-    _arrangeLoaded(testTvSeriesDetail);
-    when(mockNotifier.isAddedToWatchlist).thenReturn(true);
+    _arrangeLoaded(testTvSeriesDetail, isAdded: true);
 
-    final watchlistButtonIcon = find.byIcon(Icons.check);
+    await _pumpDetail(tester);
 
-    await tester.pumpWidget(_makeTestableWidget(TvSeriesDetailPage(id: 1)));
-
-    expect(watchlistButtonIcon, findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
   testWidgets(
       'Watchlist button should display Snackbar when added to watchlist',
       (WidgetTester tester) async {
-    _arrangeLoaded(testTvSeriesDetail);
-    when(mockNotifier.isAddedToWatchlist).thenReturn(false);
-    when(mockNotifier.watchlistMessage).thenReturn('Added to Watchlist');
+    _arrangeLoaded(testTvSeriesDetail, isAdded: false);
+    when(mockSaveWatchlist.execute(testTvSeriesDetail))
+        .thenAnswer((_) async => const Right('Added to Watchlist'));
 
-    final watchlistButton = find.byType(FilledButton);
-
-    await tester.pumpWidget(_makeTestableWidget(TvSeriesDetailPage(id: 1)));
-
+    await _pumpDetail(tester);
     expect(find.byIcon(Icons.add), findsOneWidget);
 
-    await tester.tap(watchlistButton);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
     await tester.pump();
 
     expect(find.byType(SnackBar), findsOneWidget);
@@ -98,17 +119,15 @@ void main() {
   testWidgets(
       'Watchlist button should display AlertDialog when add to watchlist failed',
       (WidgetTester tester) async {
-    _arrangeLoaded(testTvSeriesDetail);
-    when(mockNotifier.isAddedToWatchlist).thenReturn(false);
-    when(mockNotifier.watchlistMessage).thenReturn('Failed');
+    _arrangeLoaded(testTvSeriesDetail, isAdded: false);
+    when(mockSaveWatchlist.execute(testTvSeriesDetail))
+        .thenAnswer((_) async => Left(ServerFailure('Failed')));
 
-    final watchlistButton = find.byType(FilledButton);
-
-    await tester.pumpWidget(_makeTestableWidget(TvSeriesDetailPage(id: 1)));
-
+    await _pumpDetail(tester);
     expect(find.byIcon(Icons.add), findsOneWidget);
 
-    await tester.tap(watchlistButton);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
     await tester.pump();
 
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -117,10 +136,9 @@ void main() {
 
   testWidgets('Should display last season section with last season item',
       (WidgetTester tester) async {
-    _arrangeLoaded(testTvSeriesDetailWithSeasons);
-    when(mockNotifier.isAddedToWatchlist).thenReturn(false);
+    _arrangeLoaded(testTvSeriesDetailWithSeasons, isAdded: false);
 
-    await tester.pumpWidget(_makeTestableWidget(TvSeriesDetailPage(id: 1)));
+    await _pumpDetail(tester);
 
     expect(find.text('Last season'), findsOneWidget);
     expect(find.text('Season 5'), findsOneWidget);
@@ -147,10 +165,9 @@ void main() {
 
   testWidgets('Should not display last season section when seasons is empty',
       (WidgetTester tester) async {
-    _arrangeLoaded(testTvSeriesDetail);
-    when(mockNotifier.isAddedToWatchlist).thenReturn(false);
+    _arrangeLoaded(testTvSeriesDetail, isAdded: false);
 
-    await tester.pumpWidget(_makeTestableWidget(TvSeriesDetailPage(id: 1)));
+    await _pumpDetail(tester);
 
     expect(find.text('Last season'), findsNothing);
     expect(find.text('View All Season'), findsNothing);
@@ -159,10 +176,9 @@ void main() {
   testWidgets(
       'Should navigate to all seasons page and display all seasons when View All Season is pressed',
       (WidgetTester tester) async {
-    _arrangeLoaded(testTvSeriesDetailWithSeasons);
-    when(mockNotifier.isAddedToWatchlist).thenReturn(false);
+    _arrangeLoaded(testTvSeriesDetailWithSeasons, isAdded: false);
 
-    await tester.pumpWidget(_makeTestableWidget(TvSeriesDetailPage(id: 1)));
+    await _pumpDetail(tester);
 
     final viewAllButton = find.text('View All Season');
     expect(viewAllButton, findsOneWidget);

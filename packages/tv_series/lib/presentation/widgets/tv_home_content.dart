@@ -3,12 +3,13 @@ import 'package:ditonton_core/common/state_enum.dart';
 import 'package:ditonton_core/presentation/widgets/home_section_heading.dart';
 import 'package:ditonton_core/presentation/widgets/poster_list.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_list/tv_series.dart';
+import 'package:ditonton_tv_series/presentation/cubit/tv_series_list_cubit.dart';
+import 'package:ditonton_tv_series/presentation/cubit/tv_series_list_state.dart';
 import 'package:ditonton_tv_series/presentation/pages/popular_tv_series_page.dart';
 import 'package:ditonton_tv_series/presentation/pages/top_rated_tv_series_page.dart';
 import 'package:ditonton_tv_series/presentation/pages/tv_series_detail_page.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_list_notifier.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TvHomeContent extends StatelessWidget {
   const TvHomeContent();
@@ -20,8 +21,8 @@ class TvHomeContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Airing Today', style: kHeading6),
-          Consumer<TvSeriesNotifier>(
-            builder: (context, data, child) {
+          BlocBuilder<TvSeriesListCubit, TvSeriesListState>(
+            builder: (context, data) {
               return _buildPosterList(
                 context,
                 data.nowPlayingState,
@@ -34,8 +35,8 @@ class TvHomeContent extends StatelessWidget {
             onTap: () =>
                 Navigator.pushNamed(context, PopularTvSeriesPage.ROUTE_NAME),
           ),
-          Consumer<TvSeriesNotifier>(
-            builder: (context, data, child) {
+          BlocBuilder<TvSeriesListCubit, TvSeriesListState>(
+            builder: (context, data) {
               return _buildPosterList(
                 context,
                 data.popularTvSeriesState,
@@ -48,8 +49,8 @@ class TvHomeContent extends StatelessWidget {
             onTap: () =>
                 Navigator.pushNamed(context, TopRatedTvSeriesPage.ROUTE_NAME),
           ),
-          Consumer<TvSeriesNotifier>(
-            builder: (context, data, child) {
+          BlocBuilder<TvSeriesListCubit, TvSeriesListState>(
+            builder: (context, data) {
               return _buildPosterList(
                 context,
                 data.topRatedTvSeriesState,

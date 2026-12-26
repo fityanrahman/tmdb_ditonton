@@ -12,12 +12,6 @@ import 'package:ditonton_tv_series/domain/usecases/get_watchlist_tv_series.dart'
 import 'package:ditonton_tv_series/domain/usecases/remove_watchlist.dart';
 import 'package:ditonton_tv_series/domain/usecases/save_watchlist.dart';
 import 'package:ditonton_tv_series/domain/usecases/search_tv_series.dart';
-import 'package:ditonton_tv_series/presentation/provider/popular_tv_series_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/top_rated_tv_series_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_detail_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_list_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_search_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/watchlist_tv_series_notifier.dart';
 import 'package:http/http.dart' as http;
 import 'package:mockito/annotations.dart';
 
@@ -36,12 +30,6 @@ import 'package:mockito/annotations.dart';
   RemoveWatchlist,
   GetWatchListStatus,
   GetWatchlistTvSeries,
-  TvSeriesNotifier,
-  PopularTvSeriesNotifier,
-  TopRatedTvSeriesNotifier,
-  TvSeriesDetailNotifier,
-  TvSeriesSearchNotifier,
-  WatchlistTvSeriesNotifier,
 ], customMocks: [
   MockSpec<http.Client>(as: #MockHttpClient)
 ])

@@ -1,13 +1,13 @@
-import 'package:ditonton_movie/presentation/provider/movie_search_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/watchlist_movie_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_search_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/watchlist_tv_series_notifier.dart';
+import 'package:ditonton_movie/domain/usecases/get_watchlist_movies.dart';
+import 'package:ditonton_movie/domain/usecases/search_movies.dart';
+import 'package:ditonton_tv_series/domain/usecases/get_watchlist_tv_series.dart';
+import 'package:ditonton_tv_series/domain/usecases/search_tv_series.dart';
 import 'package:mockito/annotations.dart';
 
 @GenerateMocks([
-  MovieSearchNotifier,
-  WatchlistMovieNotifier,
-  TvSeriesSearchNotifier,
-  WatchlistTvSeriesNotifier,
+  SearchMovies,
+  SearchTvSeries,
+  GetWatchlistMovies,
+  GetWatchlistTvSeries,
 ])
 void main() {}

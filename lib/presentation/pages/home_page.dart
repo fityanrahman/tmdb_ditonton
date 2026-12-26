@@ -1,12 +1,12 @@
 import 'package:ditonton/presentation/pages/about_page.dart';
 import 'package:ditonton/presentation/pages/search_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_page.dart';
-import 'package:ditonton_movie/presentation/provider/movie_list_notifier.dart';
+import 'package:ditonton_movie/presentation/cubit/movie_list_cubit.dart';
 import 'package:ditonton_movie/presentation/widgets/movie_home_content.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_list_notifier.dart';
+import 'package:ditonton_tv_series/presentation/cubit/tv_series_list_cubit.dart';
 import 'package:ditonton_tv_series/presentation/widgets/tv_home_content.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 enum ShowType { movies, tvSeries }
 
@@ -23,14 +23,14 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     Future.microtask(
-      () => Provider.of<MovieListNotifier>(context, listen: false)
+      () => context.read<MovieListCubit>()
         ..fetchNowPlayingMovies()
         ..fetchPopularMovies()
         ..fetchTopRatedMovies(),
     );
   }
 
-    void _showMovies() {
+  void _showMovies() {
     if (_showType != ShowType.movies) {
       setState(() => _showType = ShowType.movies);
     }
@@ -44,7 +44,7 @@ class _HomePageState extends State<HomePage> {
     if (!_isTvSeriesLoaded) {
       _isTvSeriesLoaded = true;
       Future.microtask(
-        () => Provider.of<TvSeriesNotifier>(context, listen: false)
+        () => context.read<TvSeriesListCubit>()
           ..fetchNowPlayingTvSeries()
           ..fetchPopularTvSeries()
           ..fetchTopRatedTvSeries(),

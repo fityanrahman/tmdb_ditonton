@@ -1,11 +1,13 @@
 import 'package:ditonton_core/common/state_enum.dart';
 import 'package:ditonton_core/common/utils.dart';
-import 'package:ditonton_movie/presentation/provider/watchlist_movie_notifier.dart';
+import 'package:ditonton_movie/presentation/cubit/watchlist_movie_cubit.dart';
+import 'package:ditonton_movie/presentation/cubit/watchlist_movie_state.dart';
 import 'package:ditonton_movie/presentation/widgets/movie_card_list.dart';
-import 'package:ditonton_tv_series/presentation/provider/watchlist_tv_series_notifier.dart';
+import 'package:ditonton_tv_series/presentation/cubit/watchlist_tv_series_cubit.dart';
+import 'package:ditonton_tv_series/presentation/cubit/watchlist_tv_series_state.dart';
 import 'package:ditonton_tv_series/presentation/widgets/tv_series_card_list.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 enum WatchlistType { movies, tvSeries }
 
@@ -22,11 +24,9 @@ class _WatchlistPageState extends State<WatchlistPage>
 
   void _fetchSelectedWatchlist() {
     if (_watchlistType == WatchlistType.movies) {
-      Provider.of<WatchlistMovieNotifier>(context, listen: false)
-          .fetchWatchlistMovies();
+      context.read<WatchlistMovieCubit>().fetchWatchlistMovies();
     } else {
-      Provider.of<WatchlistTvSeriesNotifier>(context, listen: false)
-          .fetchWatchlistTvSeries();
+      context.read<WatchlistTvSeriesCubit>().fetchWatchlistTvSeries();
     }
   }
 
@@ -85,8 +85,8 @@ class _WatchlistPageState extends State<WatchlistPage>
             SizedBox(height: 8),
             Expanded(
               child: _watchlistType == WatchlistType.movies
-                  ? Consumer<WatchlistMovieNotifier>(
-                      builder: (context, data, child) {
+                  ? BlocBuilder<WatchlistMovieCubit, WatchlistMovieState>(
+                      builder: (context, data) {
                         if (data.watchlistState == RequestState.Loading) {
                           return Center(
                             child: CircularProgressIndicator(),
@@ -108,8 +108,9 @@ class _WatchlistPageState extends State<WatchlistPage>
                         }
                       },
                     )
-                  : Consumer<WatchlistTvSeriesNotifier>(
-                      builder: (context, data, child) {
+                  : BlocBuilder<WatchlistTvSeriesCubit,
+                      WatchlistTvSeriesState>(
+                      builder: (context, data) {
                         if (data.watchlistState == RequestState.Loading) {
                           return Center(
                             child: CircularProgressIndicator(),

@@ -12,29 +12,29 @@ import 'package:ditonton_tv_series/domain/usecases/get_watchlist_tv_series.dart'
 import 'package:ditonton_tv_series/domain/usecases/remove_watchlist.dart';
 import 'package:ditonton_tv_series/domain/usecases/save_watchlist.dart';
 import 'package:ditonton_tv_series/domain/usecases/search_tv_series.dart';
-import 'package:ditonton_tv_series/presentation/provider/popular_tv_series_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/top_rated_tv_series_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_detail_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_list_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_search_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/watchlist_tv_series_notifier.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_detail/tv_series_detail_bloc.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_search/tv_series_search_bloc.dart';
+import 'package:ditonton_tv_series/presentation/cubit/popular_tv_series_cubit.dart';
+import 'package:ditonton_tv_series/presentation/cubit/top_rated_tv_series_cubit.dart';
+import 'package:ditonton_tv_series/presentation/cubit/tv_series_list_cubit.dart';
+import 'package:ditonton_tv_series/presentation/cubit/watchlist_tv_series_cubit.dart';
 import 'package:get_it/get_it.dart';
 
 void registerTvSeriesModule(GetIt locator) {
-  // providers
+  // blocs & cubits
   locator.registerFactory(
-    () => TvSeriesNotifier(
+    () => TvSeriesListCubit(
       getNowPlayingTvSeries: locator(),
       getPopularTvSeries: locator(),
       getTopRatedTvSeries: locator(),
     ),
   );
-  locator.registerFactory(() => PopularTvSeriesNotifier(locator()));
+  locator.registerFactory(() => PopularTvSeriesCubit(locator()));
   locator.registerFactory(
-    () => TopRatedTvSeriesNotifier(getTopRatedTvSeries: locator()),
+    () => TopRatedTvSeriesCubit(getTopRatedTvSeries: locator()),
   );
   locator.registerFactory(
-    () => TvSeriesDetailNotifier(
+    () => TvSeriesDetailBloc(
       getTvSeriesDetail: locator(),
       getTvSeriesRecommendations: locator(),
       getWatchListStatus: locator(),
@@ -43,10 +43,10 @@ void registerTvSeriesModule(GetIt locator) {
     ),
   );
   locator.registerFactory(
-    () => TvSeriesSearchNotifier(searchTvSeries: locator()),
+    () => TvSeriesSearchBloc(searchTvSeries: locator()),
   );
   locator.registerFactory(
-    () => WatchlistTvSeriesNotifier(getWatchlistTvSeries: locator()),
+    () => WatchlistTvSeriesCubit(getWatchlistTvSeries: locator()),
   );
 
   // use cases

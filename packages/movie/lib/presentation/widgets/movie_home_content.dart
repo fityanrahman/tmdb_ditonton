@@ -1,14 +1,15 @@
 import 'package:ditonton_core/common/constants.dart';
 import 'package:ditonton_core/common/state_enum.dart';
 import 'package:ditonton_movie/domain/entities/movie.dart';
+import 'package:ditonton_movie/presentation/cubit/movie_list_cubit.dart';
+import 'package:ditonton_movie/presentation/cubit/movie_list_state.dart';
 import 'package:ditonton_movie/presentation/pages/movie_detail_page.dart';
 import 'package:ditonton_movie/presentation/pages/popular_movies_page.dart';
 import 'package:ditonton_movie/presentation/pages/top_rated_movies_page.dart';
-import 'package:ditonton_movie/presentation/provider/movie_list_notifier.dart';
 import 'package:ditonton_core/presentation/widgets/home_section_heading.dart';
 import 'package:ditonton_core/presentation/widgets/poster_list.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MovieHomeContent extends StatelessWidget {
   const MovieHomeContent();
@@ -20,8 +21,8 @@ class MovieHomeContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Now Playing', style: kHeading6),
-          Consumer<MovieListNotifier>(
-            builder: (context, data, child) {
+          BlocBuilder<MovieListCubit, MovieListState>(
+            builder: (context, data) {
               return _buildPosterList(
                 context,
                 data.nowPlayingState,
@@ -34,8 +35,8 @@ class MovieHomeContent extends StatelessWidget {
             onTap: () =>
                 Navigator.pushNamed(context, PopularMoviesPage.ROUTE_NAME),
           ),
-          Consumer<MovieListNotifier>(
-            builder: (context, data, child) {
+          BlocBuilder<MovieListCubit, MovieListState>(
+            builder: (context, data) {
               return _buildPosterList(
                 context,
                 data.popularMoviesState,
@@ -48,8 +49,8 @@ class MovieHomeContent extends StatelessWidget {
             onTap: () =>
                 Navigator.pushNamed(context, TopRatedMoviesPage.ROUTE_NAME),
           ),
-          Consumer<MovieListNotifier>(
-            builder: (context, data, child) {
+          BlocBuilder<MovieListCubit, MovieListState>(
+            builder: (context, data) {
               return _buildPosterList(
                 context,
                 data.topRatedMoviesState,

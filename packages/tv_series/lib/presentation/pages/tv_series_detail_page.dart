@@ -5,12 +5,14 @@ import 'package:ditonton_core/common/state_enum.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_detail/season.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_detail/tv_series_detail.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_list/tv_series.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_detail/tv_series_detail_bloc.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_detail/tv_series_detail_event.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_detail/tv_series_detail_state.dart';
 import 'package:ditonton_tv_series/presentation/pages/tv_series_seasons_page.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_detail_notifier.dart';
 import 'package:ditonton_tv_series/presentation/widgets/tv_series_season_item.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:provider/provider.dart';
 
 class TvSeriesDetailPage extends StatefulWidget {
   static const ROUTE_NAME = '/detail-tv-series';
@@ -27,36 +29,55 @@ class _TvSeriesDetailPageState extends State<TvSeriesDetailPage> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      Provider.of<TvSeriesDetailNotifier>(context, listen: false)
-          .fetchTvSeriesDetail(widget.id);
-      Provider.of<TvSeriesDetailNotifier>(context, listen: false)
-          .loadWatchlistStatus(widget.id);
+      context.read<TvSeriesDetailBloc>()
+        ..add(FetchTvSeriesDetail(widget.id))
+        ..add(LoadWatchlistStatus(widget.id));
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Consumer<TvSeriesDetailNotifier>(
-        builder: (context, provider, child) {
-          if (provider.tvSeriesState == RequestState.Loading) {
-            return Center(
-              child: CircularProgressIndicator(),
-            );
-          } else if (provider.tvSeriesState == RequestState.Loaded) {
-            final tvSeries = provider.tvSeries;
-            return SafeArea(
-              child: DetailContent(
-                tvSeries,
-                provider.tvSeriesRecommendations,
-                provider.isAddedToWatchlist,
-              ),
-            );
-          } else {
-            return Text(provider.message);
-          }
-        },
-      ),
+    return BlocConsumer<TvSeriesDetailBloc, TvSeriesDetailState>(
+      listenWhen: (previous, current) =>
+          current.watchlistMessage.isNotEmpty &&
+          current.watchlistMessage != previous.watchlistMessage,
+      listener: (context, state) {
+        final message = state.watchlistMessage;
+        if (message == TvSeriesDetailBloc.watchlistAddSuccessMessage ||
+            message == TvSeriesDetailBloc.watchlistRemoveSuccessMessage) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(message)));
+        } else {
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(content: Text(message)),
+          );
+        }
+      },
+      builder: (context, state) {
+        return Scaffold(
+          body: Builder(
+            builder: (context) {
+              if (state.tvSeriesState == RequestState.Loading) {
+                return Center(
+                  child: CircularProgressIndicator(),
+                );
+              } else if (state.tvSeriesState == RequestState.Loaded) {
+                final tvSeries = state.tvSeries!;
+                return SafeArea(
+                  child: DetailContent(
+                    tvSeries,
+                    state.tvSeriesRecommendations,
+                    state.isAddedToWatchlist,
+                  ),
+                );
+              } else {
+                return Text(state.message);
+              }
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -109,41 +130,13 @@ class DetailContent extends StatelessWidget {
                               style: kHeading5,
                             ),
                             FilledButton(
-                              onPressed: () async {
+                              onPressed: () {
+                                final bloc =
+                                    context.read<TvSeriesDetailBloc>();
                                 if (!isAddedWatchlist) {
-                                  await Provider.of<TvSeriesDetailNotifier>(
-                                          context,
-                                          listen: false)
-                                      .addWatchlist(tvSeries);
+                                  bloc.add(AddToWatchlist(tvSeries));
                                 } else {
-                                  await Provider.of<TvSeriesDetailNotifier>(
-                                          context,
-                                          listen: false)
-                                      .removeFromWatchlist(tvSeries);
-                                }
-
-                                final message =
-                                    Provider.of<TvSeriesDetailNotifier>(
-                                            context,
-                                            listen: false)
-                                        .watchlistMessage;
-
-                                if (message ==
-                                        TvSeriesDetailNotifier
-                                            .watchlistAddSuccessMessage ||
-                                    message ==
-                                        TvSeriesDetailNotifier
-                                            .watchlistRemoveSuccessMessage) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(message)));
-                                } else {
-                                  showDialog(
-                                      context: context,
-                                      builder: (context) {
-                                        return AlertDialog(
-                                          content: Text(message),
-                                        );
-                                      });
+                                  bloc.add(RemoveFromWatchlist(tvSeries));
                                 }
                               },
                               child: Row(
@@ -211,8 +204,8 @@ class DetailContent extends StatelessWidget {
                               'Recommendations',
                               style: kHeading6,
                             ),
-                            Consumer<TvSeriesDetailNotifier>(
-                              builder: (context, data, child) {
+                            BlocBuilder<TvSeriesDetailBloc, TvSeriesDetailState>(
+                              builder: (context, data) {
                                 if (data.recommendationState ==
                                     RequestState.Loading) {
                                   return Center(

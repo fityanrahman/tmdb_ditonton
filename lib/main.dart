@@ -8,27 +8,27 @@ import 'package:ditonton_movie/presentation/pages/popular_movies_page.dart';
 import 'package:ditonton/presentation/pages/search_page.dart';
 import 'package:ditonton_movie/presentation/pages/top_rated_movies_page.dart';
 import 'package:ditonton/presentation/pages/watchlist_page.dart';
-import 'package:ditonton_movie/presentation/provider/movie_detail_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/movie_list_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/movie_search_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/popular_movies_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/top_rated_movies_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/watchlist_movie_notifier.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_detail/movie_detail_bloc.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_search/movie_search_bloc.dart';
+import 'package:ditonton_movie/presentation/cubit/movie_list_cubit.dart';
+import 'package:ditonton_movie/presentation/cubit/popular_movies_cubit.dart';
+import 'package:ditonton_movie/presentation/cubit/top_rated_movies_cubit.dart';
+import 'package:ditonton_movie/presentation/cubit/watchlist_movie_cubit.dart';
 import 'package:ditonton_tv_series/domain/entities/tv_series_detail/season.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_detail/tv_series_detail_bloc.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_search/tv_series_search_bloc.dart';
+import 'package:ditonton_tv_series/presentation/cubit/popular_tv_series_cubit.dart';
+import 'package:ditonton_tv_series/presentation/cubit/top_rated_tv_series_cubit.dart';
+import 'package:ditonton_tv_series/presentation/cubit/tv_series_list_cubit.dart';
+import 'package:ditonton_tv_series/presentation/cubit/watchlist_tv_series_cubit.dart';
 import 'package:ditonton_tv_series/presentation/pages/popular_tv_series_page.dart';
 import 'package:ditonton_tv_series/presentation/pages/top_rated_tv_series_page.dart';
 import 'package:ditonton_tv_series/presentation/pages/tv_series_detail_page.dart';
 import 'package:ditonton_tv_series/presentation/pages/tv_series_seasons_page.dart';
-import 'package:ditonton_tv_series/presentation/provider/popular_tv_series_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/top_rated_tv_series_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_detail_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_list_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_search_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/watchlist_tv_series_notifier.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:ditonton/injection.dart' as di;
 
 import 'firebase_options.dart';
@@ -46,42 +46,20 @@ Future<void> main() async {
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    return MultiBlocProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => di.locator<MovieListNotifier>()),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<MovieDetailNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<MovieSearchNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<TopRatedMoviesNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<PopularMoviesNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<WatchlistMovieNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<TvSeriesNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<PopularTvSeriesNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<TopRatedTvSeriesNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<TvSeriesDetailNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<TvSeriesSearchNotifier>(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => di.locator<WatchlistTvSeriesNotifier>(),
-        ),
+        BlocProvider(create: (_) => di.locator<MovieListCubit>()),
+        BlocProvider(create: (_) => di.locator<MovieDetailBloc>()),
+        BlocProvider(create: (_) => di.locator<MovieSearchBloc>()),
+        BlocProvider(create: (_) => di.locator<TopRatedMoviesCubit>()),
+        BlocProvider(create: (_) => di.locator<PopularMoviesCubit>()),
+        BlocProvider(create: (_) => di.locator<WatchlistMovieCubit>()),
+        BlocProvider(create: (_) => di.locator<TvSeriesListCubit>()),
+        BlocProvider(create: (_) => di.locator<PopularTvSeriesCubit>()),
+        BlocProvider(create: (_) => di.locator<TopRatedTvSeriesCubit>()),
+        BlocProvider(create: (_) => di.locator<TvSeriesDetailBloc>()),
+        BlocProvider(create: (_) => di.locator<TvSeriesSearchBloc>()),
+        BlocProvider(create: (_) => di.locator<WatchlistTvSeriesCubit>()),
       ],
       child: MaterialApp(
         title: 'Flutter Demo',

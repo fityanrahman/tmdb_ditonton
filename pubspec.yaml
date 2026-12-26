@@ -24,7 +24,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  provider: ^6.1.2
+  flutter_bloc: ^9.1.4
   get_it: ^7.7.0
   ditonton_core:
     path: packages/core

@@ -12,25 +12,25 @@ import 'package:ditonton_movie/domain/usecases/get_watchlist_status.dart';
 import 'package:ditonton_movie/domain/usecases/remove_watchlist.dart';
 import 'package:ditonton_movie/domain/usecases/save_watchlist.dart';
 import 'package:ditonton_movie/domain/usecases/search_movies.dart';
-import 'package:ditonton_movie/presentation/provider/movie_detail_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/movie_list_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/movie_search_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/popular_movies_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/top_rated_movies_notifier.dart';
-import 'package:ditonton_movie/presentation/provider/watchlist_movie_notifier.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_detail/movie_detail_bloc.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_search/movie_search_bloc.dart';
+import 'package:ditonton_movie/presentation/cubit/movie_list_cubit.dart';
+import 'package:ditonton_movie/presentation/cubit/popular_movies_cubit.dart';
+import 'package:ditonton_movie/presentation/cubit/top_rated_movies_cubit.dart';
+import 'package:ditonton_movie/presentation/cubit/watchlist_movie_cubit.dart';
 import 'package:get_it/get_it.dart';
 
 void registerMovieModule(GetIt locator) {
-  // providers
+  // blocs & cubits
   locator.registerFactory(
-    () => MovieListNotifier(
+    () => MovieListCubit(
       getNowPlayingMovies: locator(),
       getPopularMovies: locator(),
       getTopRatedMovies: locator(),
     ),
   );
   locator.registerFactory(
-    () => MovieDetailNotifier(
+    () => MovieDetailBloc(
       getMovieDetail: locator(),
       getMovieRecommendations: locator(),
       getWatchListStatus: locator(),
@@ -38,13 +38,13 @@ void registerMovieModule(GetIt locator) {
       removeWatchlist: locator(),
     ),
   );
-  locator.registerFactory(() => MovieSearchNotifier(searchMovies: locator()));
-  locator.registerFactory(() => PopularMoviesNotifier(locator()));
+  locator.registerFactory(() => MovieSearchBloc(searchMovies: locator()));
+  locator.registerFactory(() => PopularMoviesCubit(locator()));
   locator.registerFactory(
-    () => TopRatedMoviesNotifier(getTopRatedMovies: locator()),
+    () => TopRatedMoviesCubit(getTopRatedMovies: locator()),
   );
   locator.registerFactory(
-    () => WatchlistMovieNotifier(getWatchlistMovies: locator()),
+    () => WatchlistMovieCubit(getWatchlistMovies: locator()),
   );
 
   // use cases

@@ -1,11 +1,15 @@
 import 'package:ditonton_core/common/constants.dart';
 import 'package:ditonton_core/common/state_enum.dart';
-import 'package:ditonton_movie/presentation/provider/movie_search_notifier.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_search/movie_search_bloc.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_search/movie_search_event.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_search/movie_search_state.dart';
 import 'package:ditonton_movie/presentation/widgets/movie_card_list.dart';
-import 'package:ditonton_tv_series/presentation/provider/tv_series_search_notifier.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_search/tv_series_search_bloc.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_search/tv_series_search_event.dart';
+import 'package:ditonton_tv_series/presentation/bloc/tv_series_search/tv_series_search_state.dart';
 import 'package:ditonton_tv_series/presentation/widgets/tv_series_card_list.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 enum SearchType { movie, tvSeries }
 
@@ -21,11 +25,9 @@ class _SearchPageState extends State<SearchPage> {
 
   void _onSearch(String query) {
     if (_searchType == SearchType.movie) {
-      Provider.of<MovieSearchNotifier>(context, listen: false)
-          .fetchMovieSearch(query);
+      context.read<MovieSearchBloc>().add(SearchMoviesRequested(query));
     } else {
-      Provider.of<TvSeriesSearchNotifier>(context, listen: false)
-          .fetchTvSeriesSearch(query);
+      context.read<TvSeriesSearchBloc>().add(SearchTvSeriesRequested(query));
     }
   }
 
@@ -79,8 +81,8 @@ class _SearchPageState extends State<SearchPage> {
               style: kHeading6,
             ),
             if (_searchType == SearchType.movie)
-              Consumer<MovieSearchNotifier>(
-                builder: (context, data, child) {
+              BlocBuilder<MovieSearchBloc, MovieSearchState>(
+                builder: (context, data) {
                   if (data.state == RequestState.Loading) {
                     return Center(
                       child: CircularProgressIndicator(),
@@ -105,8 +107,8 @@ class _SearchPageState extends State<SearchPage> {
                 },
               )
             else
-              Consumer<TvSeriesSearchNotifier>(
-                builder: (context, data, child) {
+              BlocBuilder<TvSeriesSearchBloc, TvSeriesSearchState>(
+                builder: (context, data) {
                   if (data.state == RequestState.Loading) {
                     return Center(
                       child: CircularProgressIndicator(),

@@ -1,31 +1,42 @@
-import 'package:ditonton_core/common/state_enum.dart';
+import 'package:dartz/dartz.dart';
 import 'package:ditonton/presentation/pages/watchlist_page.dart';
-import 'package:ditonton_movie/presentation/provider/watchlist_movie_notifier.dart';
-import 'package:ditonton_tv_series/presentation/provider/watchlist_tv_series_notifier.dart';
+import 'package:ditonton_core/common/failure.dart';
+import 'package:ditonton_movie/presentation/cubit/watchlist_movie_cubit.dart';
+import 'package:ditonton_tv_series/presentation/cubit/watchlist_tv_series_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
-import 'package:provider/provider.dart';
 
 import '../../helpers/shell_mocks.mocks.dart';
 
 void main() {
-  late MockWatchlistMovieNotifier mockMovieNotifier;
-  late MockWatchlistTvSeriesNotifier mockTvSeriesNotifier;
+  late MockGetWatchlistMovies mockGetWatchlistMovies;
+  late MockGetWatchlistTvSeries mockGetWatchlistTvSeries;
+  late WatchlistMovieCubit watchlistMovieCubit;
+  late WatchlistTvSeriesCubit watchlistTvSeriesCubit;
 
   setUp(() {
-    mockMovieNotifier = MockWatchlistMovieNotifier();
-    mockTvSeriesNotifier = MockWatchlistTvSeriesNotifier();
+    mockGetWatchlistMovies = MockGetWatchlistMovies();
+    mockGetWatchlistTvSeries = MockGetWatchlistTvSeries();
+    watchlistMovieCubit =
+        WatchlistMovieCubit(getWatchlistMovies: mockGetWatchlistMovies);
+    watchlistTvSeriesCubit = WatchlistTvSeriesCubit(
+      getWatchlistTvSeries: mockGetWatchlistTvSeries,
+    );
+  });
+
+  tearDown(() async {
+    await watchlistMovieCubit.close();
+    await watchlistTvSeriesCubit.close();
   });
 
   Widget _makeTestableWidget(Widget body) {
-    return MultiProvider(
+    return MultiBlocProvider(
       providers: [
-        ChangeNotifierProvider<WatchlistMovieNotifier>.value(
-          value: mockMovieNotifier,
-        ),
-        ChangeNotifierProvider<WatchlistTvSeriesNotifier>.value(
-          value: mockTvSeriesNotifier,
+        BlocProvider<WatchlistMovieCubit>.value(value: watchlistMovieCubit),
+        BlocProvider<WatchlistTvSeriesCubit>.value(
+          value: watchlistTvSeriesCubit,
         ),
       ],
       child: MaterialApp(
@@ -36,26 +47,32 @@ void main() {
 
   testWidgets('Watchlist page should show movie error message by default',
       (WidgetTester tester) async {
-    when(mockMovieNotifier.watchlistState).thenReturn(RequestState.Error);
-    when(mockMovieNotifier.message).thenReturn('Movie error');
+    when(mockGetWatchlistMovies.execute())
+        .thenAnswer((_) async => Left(ServerFailure('Movie error')));
 
     await tester.pumpWidget(_makeTestableWidget(WatchlistPage()));
+    await tester.pump();
+    await tester.pump();
 
     expect(find.text('Movie error'), findsOneWidget);
   });
 
   testWidgets('Watchlist page should switch to TV series watchlist',
       (WidgetTester tester) async {
-    when(mockMovieNotifier.watchlistState).thenReturn(RequestState.Error);
-    when(mockMovieNotifier.message).thenReturn('Movie error');
-    when(mockTvSeriesNotifier.watchlistState).thenReturn(RequestState.Error);
-    when(mockTvSeriesNotifier.message).thenReturn('TV series error');
+    when(mockGetWatchlistMovies.execute())
+        .thenAnswer((_) async => Left(ServerFailure('Movie error')));
+    when(mockGetWatchlistTvSeries.execute())
+        .thenAnswer((_) async => Left(ServerFailure('TV series error')));
 
     await tester.pumpWidget(_makeTestableWidget(WatchlistPage()));
+    await tester.pump();
+    await tester.pump();
+
     await tester.tap(find.text('TV Series'));
+    await tester.pump();
     await tester.pump();
 
     expect(find.text('TV series error'), findsOneWidget);
-    verify(mockTvSeriesNotifier.fetchWatchlistTvSeries()).called(1);
+    verify(mockGetWatchlistTvSeries.execute()).called(1);
   });
 }

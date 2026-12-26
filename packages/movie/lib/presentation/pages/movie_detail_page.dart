@@ -3,11 +3,13 @@ import 'package:ditonton_core/common/constants.dart';
 import 'package:ditonton_core/domain/entities/genre.dart';
 import 'package:ditonton_movie/domain/entities/movie.dart';
 import 'package:ditonton_movie/domain/entities/movie_detail.dart';
-import 'package:ditonton_movie/presentation/provider/movie_detail_notifier.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_detail/movie_detail_bloc.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_detail/movie_detail_event.dart';
+import 'package:ditonton_movie/presentation/bloc/movie_detail/movie_detail_state.dart';
 import 'package:ditonton_core/common/state_enum.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
-import 'package:provider/provider.dart';
 
 class MovieDetailPage extends StatefulWidget {
   static const ROUTE_NAME = '/detail';
@@ -24,36 +26,55 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      Provider.of<MovieDetailNotifier>(context, listen: false)
-          .fetchMovieDetail(widget.id);
-      Provider.of<MovieDetailNotifier>(context, listen: false)
-          .loadWatchlistStatus(widget.id);
+      context.read<MovieDetailBloc>()
+        ..add(FetchMovieDetail(widget.id))
+        ..add(LoadWatchlistStatus(widget.id));
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Consumer<MovieDetailNotifier>(
-        builder: (context, provider, child) {
-          if (provider.movieState == RequestState.Loading) {
-            return Center(
-              child: CircularProgressIndicator(),
-            );
-          } else if (provider.movieState == RequestState.Loaded) {
-            final movie = provider.movie;
-            return SafeArea(
-              child: DetailContent(
-                movie,
-                provider.movieRecommendations,
-                provider.isAddedToWatchlist,
-              ),
-            );
-          } else {
-            return Text(provider.message);
-          }
-        },
-      ),
+    return BlocConsumer<MovieDetailBloc, MovieDetailState>(
+      listenWhen: (previous, current) =>
+          current.watchlistMessage.isNotEmpty &&
+          current.watchlistMessage != previous.watchlistMessage,
+      listener: (context, state) {
+        final message = state.watchlistMessage;
+        if (message == MovieDetailBloc.watchlistAddSuccessMessage ||
+            message == MovieDetailBloc.watchlistRemoveSuccessMessage) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(message)));
+        } else {
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(content: Text(message)),
+          );
+        }
+      },
+      builder: (context, state) {
+        return Scaffold(
+          body: Builder(
+            builder: (context) {
+              if (state.movieState == RequestState.Loading) {
+                return Center(
+                  child: CircularProgressIndicator(),
+                );
+              } else if (state.movieState == RequestState.Loaded) {
+                final movie = state.movie!;
+                return SafeArea(
+                  child: DetailContent(
+                    movie,
+                    state.movieRecommendations,
+                    state.isAddedToWatchlist,
+                  ),
+                );
+              } else {
+                return Text(state.message);
+              }
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -106,40 +127,12 @@ class DetailContent extends StatelessWidget {
                               style: kHeading5,
                             ),
                             ElevatedButton(
-                              onPressed: () async {
+                              onPressed: () {
+                                final bloc = context.read<MovieDetailBloc>();
                                 if (!isAddedWatchlist) {
-                                  await Provider.of<MovieDetailNotifier>(
-                                          context,
-                                          listen: false)
-                                      .addWatchlist(movie);
+                                  bloc.add(AddToWatchlist(movie));
                                 } else {
-                                  await Provider.of<MovieDetailNotifier>(
-                                          context,
-                                          listen: false)
-                                      .removeFromWatchlist(movie);
-                                }
-
-                                final message =
-                                    Provider.of<MovieDetailNotifier>(context,
-                                            listen: false)
-                                        .watchlistMessage;
-
-                                if (message ==
-                                        MovieDetailNotifier
-                                            .watchlistAddSuccessMessage ||
-                                    message ==
-                                        MovieDetailNotifier
-                                            .watchlistRemoveSuccessMessage) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(message)));
-                                } else {
-                                  showDialog(
-                                      context: context,
-                                      builder: (context) {
-                                        return AlertDialog(
-                                          content: Text(message),
-                                        );
-                                      });
+                                  bloc.add(RemoveFromWatchlist(movie));
                                 }
                               },
                               child: Row(
@@ -185,8 +178,8 @@ class DetailContent extends StatelessWidget {
                               'Recommendations',
                               style: kHeading6,
                             ),
-                            Consumer<MovieDetailNotifier>(
-                              builder: (context, data, child) {
+                            BlocBuilder<MovieDetailBloc, MovieDetailState>(
+                              builder: (context, data) {
                                 if (data.recommendationState ==
                                     RequestState.Loading) {
                                   return Center(

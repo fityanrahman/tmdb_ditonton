@@ -3,30 +3,25 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i10;
+import 'dart:async' as _i6;
 
-import 'package:ditonton_core/common/state_enum.dart' as _i7;
+import 'package:dartz/dartz.dart' as _i3;
+import 'package:ditonton_core/common/failure.dart' as _i7;
 import 'package:ditonton_movie/domain/entities/movie.dart' as _i8;
+import 'package:ditonton_movie/domain/repositories/movie_repository.dart'
+    as _i2;
 import 'package:ditonton_movie/domain/usecases/get_watchlist_movies.dart'
-    as _i3;
-import 'package:ditonton_movie/domain/usecases/search_movies.dart' as _i2;
-import 'package:ditonton_movie/presentation/provider/movie_search_notifier.dart'
-    as _i6;
-import 'package:ditonton_movie/presentation/provider/watchlist_movie_notifier.dart'
-    as _i12;
+    as _i11;
+import 'package:ditonton_movie/domain/usecases/search_movies.dart' as _i5;
 import 'package:ditonton_tv_series/domain/entities/tv_series_list/tv_series.dart'
-    as _i14;
-import 'package:ditonton_tv_series/domain/usecases/get_watchlist_tv_series.dart'
-    as _i5;
-import 'package:ditonton_tv_series/domain/usecases/search_tv_series.dart'
+    as _i10;
+import 'package:ditonton_tv_series/domain/repositories/tv_series_repository.dart'
     as _i4;
-import 'package:ditonton_tv_series/presentation/provider/tv_series_search_notifier.dart'
-    as _i13;
-import 'package:ditonton_tv_series/presentation/provider/watchlist_tv_series_notifier.dart'
-    as _i15;
-import 'package:listen/src/listen.dart' as _i11;
+import 'package:ditonton_tv_series/domain/usecases/get_watchlist_tv_series.dart'
+    as _i12;
+import 'package:ditonton_tv_series/domain/usecases/search_tv_series.dart'
+    as _i9;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i9;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -41,8 +36,9 @@ import 'package:mockito/src/dummies.dart' as _i9;
 // ignore_for_file: camel_case_types
 // ignore_for_file: subtype_of_sealed_class
 
-class _FakeSearchMovies_0 extends _i1.SmartFake implements _i2.SearchMovies {
-  _FakeSearchMovies_0(
+class _FakeMovieRepository_0 extends _i1.SmartFake
+    implements _i2.MovieRepository {
+  _FakeMovieRepository_0(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -51,9 +47,8 @@ class _FakeSearchMovies_0 extends _i1.SmartFake implements _i2.SearchMovies {
         );
 }
 
-class _FakeGetWatchlistMovies_1 extends _i1.SmartFake
-    implements _i3.GetWatchlistMovies {
-  _FakeGetWatchlistMovies_1(
+class _FakeEither_1<L, R> extends _i1.SmartFake implements _i3.Either<L, R> {
+  _FakeEither_1(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -62,9 +57,9 @@ class _FakeGetWatchlistMovies_1 extends _i1.SmartFake
         );
 }
 
-class _FakeSearchTvSeries_2 extends _i1.SmartFake
-    implements _i4.SearchTvSeries {
-  _FakeSearchTvSeries_2(
+class _FakeTvSeriesRepository_2 extends _i1.SmartFake
+    implements _i4.TvSeriesRepository {
+  _FakeTvSeriesRepository_2(
     Object parent,
     Invocation parentInvocation,
   ) : super(
@@ -73,381 +68,129 @@ class _FakeSearchTvSeries_2 extends _i1.SmartFake
         );
 }
 
-class _FakeGetWatchlistTvSeries_3 extends _i1.SmartFake
-    implements _i5.GetWatchlistTvSeries {
-  _FakeGetWatchlistTvSeries_3(
-    Object parent,
-    Invocation parentInvocation,
-  ) : super(
-          parent,
-          parentInvocation,
-        );
-}
-
-/// A class which mocks [MovieSearchNotifier].
+/// A class which mocks [SearchMovies].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockMovieSearchNotifier extends _i1.Mock
-    implements _i6.MovieSearchNotifier {
-  MockMovieSearchNotifier() {
+class MockSearchMovies extends _i1.Mock implements _i5.SearchMovies {
+  MockSearchMovies() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i2.SearchMovies get searchMovies => (super.noSuchMethod(
-        Invocation.getter(#searchMovies),
-        returnValue: _FakeSearchMovies_0(
+  _i2.MovieRepository get repository => (super.noSuchMethod(
+        Invocation.getter(#repository),
+        returnValue: _FakeMovieRepository_0(
           this,
-          Invocation.getter(#searchMovies),
+          Invocation.getter(#repository),
         ),
-      ) as _i2.SearchMovies);
+      ) as _i2.MovieRepository);
 
   @override
-  _i7.RequestState get state => (super.noSuchMethod(
-        Invocation.getter(#state),
-        returnValue: _i7.RequestState.Empty,
-      ) as _i7.RequestState);
-
-  @override
-  List<_i8.Movie> get searchResult => (super.noSuchMethod(
-        Invocation.getter(#searchResult),
-        returnValue: <_i8.Movie>[],
-      ) as List<_i8.Movie>);
-
-  @override
-  String get message => (super.noSuchMethod(
-        Invocation.getter(#message),
-        returnValue: _i9.dummyValue<String>(
-          this,
-          Invocation.getter(#message),
-        ),
-      ) as String);
-
-  @override
-  bool get hasListeners => (super.noSuchMethod(
-        Invocation.getter(#hasListeners),
-        returnValue: false,
-      ) as bool);
-
-  @override
-  _i10.Future<void> fetchMovieSearch(String? query) => (super.noSuchMethod(
+  _i6.Future<_i3.Either<_i7.Failure, List<_i8.Movie>>> execute(String? query) =>
+      (super.noSuchMethod(
         Invocation.method(
-          #fetchMovieSearch,
+          #execute,
           [query],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
-
-  @override
-  void addListener(_i11.VoidCallback? listener) => super.noSuchMethod(
-        Invocation.method(
-          #addListener,
-          [listener],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void removeListener(_i11.VoidCallback? listener) => super.noSuchMethod(
-        Invocation.method(
-          #removeListener,
-          [listener],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void dispose() => super.noSuchMethod(
-        Invocation.method(
-          #dispose,
-          [],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void notifyListeners() => super.noSuchMethod(
-        Invocation.method(
-          #notifyListeners,
-          [],
-        ),
-        returnValueForMissingStub: null,
-      );
+        returnValue: _i6.Future<_i3.Either<_i7.Failure, List<_i8.Movie>>>.value(
+            _FakeEither_1<_i7.Failure, List<_i8.Movie>>(
+          this,
+          Invocation.method(
+            #execute,
+            [query],
+          ),
+        )),
+      ) as _i6.Future<_i3.Either<_i7.Failure, List<_i8.Movie>>>);
 }
 
-/// A class which mocks [WatchlistMovieNotifier].
+/// A class which mocks [SearchTvSeries].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockWatchlistMovieNotifier extends _i1.Mock
-    implements _i12.WatchlistMovieNotifier {
-  MockWatchlistMovieNotifier() {
+class MockSearchTvSeries extends _i1.Mock implements _i9.SearchTvSeries {
+  MockSearchTvSeries() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i3.GetWatchlistMovies get getWatchlistMovies => (super.noSuchMethod(
-        Invocation.getter(#getWatchlistMovies),
-        returnValue: _FakeGetWatchlistMovies_1(
+  _i4.TvSeriesRepository get repository => (super.noSuchMethod(
+        Invocation.getter(#repository),
+        returnValue: _FakeTvSeriesRepository_2(
           this,
-          Invocation.getter(#getWatchlistMovies),
+          Invocation.getter(#repository),
         ),
-      ) as _i3.GetWatchlistMovies);
+      ) as _i4.TvSeriesRepository);
 
   @override
-  List<_i8.Movie> get watchlistMovies => (super.noSuchMethod(
-        Invocation.getter(#watchlistMovies),
-        returnValue: <_i8.Movie>[],
-      ) as List<_i8.Movie>);
-
-  @override
-  _i7.RequestState get watchlistState => (super.noSuchMethod(
-        Invocation.getter(#watchlistState),
-        returnValue: _i7.RequestState.Empty,
-      ) as _i7.RequestState);
-
-  @override
-  String get message => (super.noSuchMethod(
-        Invocation.getter(#message),
-        returnValue: _i9.dummyValue<String>(
-          this,
-          Invocation.getter(#message),
-        ),
-      ) as String);
-
-  @override
-  bool get hasListeners => (super.noSuchMethod(
-        Invocation.getter(#hasListeners),
-        returnValue: false,
-      ) as bool);
-
-  @override
-  _i10.Future<void> fetchWatchlistMovies() => (super.noSuchMethod(
+  _i6.Future<_i3.Either<_i7.Failure, List<_i10.TvSeries>>> execute(
+          String? query) =>
+      (super.noSuchMethod(
         Invocation.method(
-          #fetchWatchlistMovies,
-          [],
-        ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
-
-  @override
-  void addListener(_i11.VoidCallback? listener) => super.noSuchMethod(
-        Invocation.method(
-          #addListener,
-          [listener],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void removeListener(_i11.VoidCallback? listener) => super.noSuchMethod(
-        Invocation.method(
-          #removeListener,
-          [listener],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void dispose() => super.noSuchMethod(
-        Invocation.method(
-          #dispose,
-          [],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void notifyListeners() => super.noSuchMethod(
-        Invocation.method(
-          #notifyListeners,
-          [],
-        ),
-        returnValueForMissingStub: null,
-      );
-}
-
-/// A class which mocks [TvSeriesSearchNotifier].
-///
-/// See the documentation for Mockito's code generation for more information.
-class MockTvSeriesSearchNotifier extends _i1.Mock
-    implements _i13.TvSeriesSearchNotifier {
-  MockTvSeriesSearchNotifier() {
-    _i1.throwOnMissingStub(this);
-  }
-
-  @override
-  _i4.SearchTvSeries get searchTvSeries => (super.noSuchMethod(
-        Invocation.getter(#searchTvSeries),
-        returnValue: _FakeSearchTvSeries_2(
-          this,
-          Invocation.getter(#searchTvSeries),
-        ),
-      ) as _i4.SearchTvSeries);
-
-  @override
-  _i7.RequestState get state => (super.noSuchMethod(
-        Invocation.getter(#state),
-        returnValue: _i7.RequestState.Empty,
-      ) as _i7.RequestState);
-
-  @override
-  List<_i14.TvSeries> get searchResult => (super.noSuchMethod(
-        Invocation.getter(#searchResult),
-        returnValue: <_i14.TvSeries>[],
-      ) as List<_i14.TvSeries>);
-
-  @override
-  String get message => (super.noSuchMethod(
-        Invocation.getter(#message),
-        returnValue: _i9.dummyValue<String>(
-          this,
-          Invocation.getter(#message),
-        ),
-      ) as String);
-
-  @override
-  bool get hasListeners => (super.noSuchMethod(
-        Invocation.getter(#hasListeners),
-        returnValue: false,
-      ) as bool);
-
-  @override
-  _i10.Future<void> fetchTvSeriesSearch(String? query) => (super.noSuchMethod(
-        Invocation.method(
-          #fetchTvSeriesSearch,
+          #execute,
           [query],
         ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
-
-  @override
-  void addListener(_i11.VoidCallback? listener) => super.noSuchMethod(
-        Invocation.method(
-          #addListener,
-          [listener],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void removeListener(_i11.VoidCallback? listener) => super.noSuchMethod(
-        Invocation.method(
-          #removeListener,
-          [listener],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void dispose() => super.noSuchMethod(
-        Invocation.method(
-          #dispose,
-          [],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void notifyListeners() => super.noSuchMethod(
-        Invocation.method(
-          #notifyListeners,
-          [],
-        ),
-        returnValueForMissingStub: null,
-      );
+        returnValue:
+            _i6.Future<_i3.Either<_i7.Failure, List<_i10.TvSeries>>>.value(
+                _FakeEither_1<_i7.Failure, List<_i10.TvSeries>>(
+          this,
+          Invocation.method(
+            #execute,
+            [query],
+          ),
+        )),
+      ) as _i6.Future<_i3.Either<_i7.Failure, List<_i10.TvSeries>>>);
 }
 
-/// A class which mocks [WatchlistTvSeriesNotifier].
+/// A class which mocks [GetWatchlistMovies].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockWatchlistTvSeriesNotifier extends _i1.Mock
-    implements _i15.WatchlistTvSeriesNotifier {
-  MockWatchlistTvSeriesNotifier() {
+class MockGetWatchlistMovies extends _i1.Mock
+    implements _i11.GetWatchlistMovies {
+  MockGetWatchlistMovies() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
-  _i5.GetWatchlistTvSeries get getWatchlistTvSeries => (super.noSuchMethod(
-        Invocation.getter(#getWatchlistTvSeries),
-        returnValue: _FakeGetWatchlistTvSeries_3(
+  _i6.Future<_i3.Either<_i7.Failure, List<_i8.Movie>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #execute,
+          [],
+        ),
+        returnValue: _i6.Future<_i3.Either<_i7.Failure, List<_i8.Movie>>>.value(
+            _FakeEither_1<_i7.Failure, List<_i8.Movie>>(
           this,
-          Invocation.getter(#getWatchlistTvSeries),
+          Invocation.method(
+            #execute,
+            [],
+          ),
+        )),
+      ) as _i6.Future<_i3.Either<_i7.Failure, List<_i8.Movie>>>);
+}
+
+/// A class which mocks [GetWatchlistTvSeries].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockGetWatchlistTvSeries extends _i1.Mock
+    implements _i12.GetWatchlistTvSeries {
+  MockGetWatchlistTvSeries() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i6.Future<_i3.Either<_i7.Failure, List<_i10.TvSeries>>> execute() =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #execute,
+          [],
         ),
-      ) as _i5.GetWatchlistTvSeries);
-
-  @override
-  List<_i14.TvSeries> get watchlistTvSeries => (super.noSuchMethod(
-        Invocation.getter(#watchlistTvSeries),
-        returnValue: <_i14.TvSeries>[],
-      ) as List<_i14.TvSeries>);
-
-  @override
-  _i7.RequestState get watchlistState => (super.noSuchMethod(
-        Invocation.getter(#watchlistState),
-        returnValue: _i7.RequestState.Empty,
-      ) as _i7.RequestState);
-
-  @override
-  String get message => (super.noSuchMethod(
-        Invocation.getter(#message),
-        returnValue: _i9.dummyValue<String>(
+        returnValue:
+            _i6.Future<_i3.Either<_i7.Failure, List<_i10.TvSeries>>>.value(
+                _FakeEither_1<_i7.Failure, List<_i10.TvSeries>>(
           this,
-          Invocation.getter(#message),
-        ),
-      ) as String);
-
-  @override
-  bool get hasListeners => (super.noSuchMethod(
-        Invocation.getter(#hasListeners),
-        returnValue: false,
-      ) as bool);
-
-  @override
-  _i10.Future<void> fetchWatchlistTvSeries() => (super.noSuchMethod(
-        Invocation.method(
-          #fetchWatchlistTvSeries,
-          [],
-        ),
-        returnValue: _i10.Future<void>.value(),
-        returnValueForMissingStub: _i10.Future<void>.value(),
-      ) as _i10.Future<void>);
-
-  @override
-  void addListener(_i11.VoidCallback? listener) => super.noSuchMethod(
-        Invocation.method(
-          #addListener,
-          [listener],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void removeListener(_i11.VoidCallback? listener) => super.noSuchMethod(
-        Invocation.method(
-          #removeListener,
-          [listener],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void dispose() => super.noSuchMethod(
-        Invocation.method(
-          #dispose,
-          [],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
-  void notifyListeners() => super.noSuchMethod(
-        Invocation.method(
-          #notifyListeners,
-          [],
-        ),
-        returnValueForMissingStub: null,
-      );
+          Invocation.method(
+            #execute,
+            [],
+          ),
+        )),
+      ) as _i6.Future<_i3.Either<_i7.Failure, List<_i10.TvSeries>>>);
 }
