@@ -1,3 +1,4 @@
+import 'package:ditonton_analytics/analytics.dart';
 import 'package:ditonton_core/common/constants.dart';
 import 'package:ditonton_core/common/utils.dart';
 import 'package:ditonton/presentation/pages/about_page.dart';
@@ -24,13 +25,21 @@ import 'package:ditonton_tv_series/presentation/provider/tv_series_detail_notifi
 import 'package:ditonton_tv_series/presentation/provider/tv_series_list_notifier.dart';
 import 'package:ditonton_tv_series/presentation/provider/tv_series_search_notifier.dart';
 import 'package:ditonton_tv_series/presentation/provider/watchlist_tv_series_notifier.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:ditonton/injection.dart' as di;
 
-void main() {
+import 'firebase_options.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   di.init();
+  await setupCrashlytics(di.locator<CrashlyticsService>());
   runApp(MyApp());
 }
 
@@ -84,15 +93,27 @@ class MyApp extends StatelessWidget {
           drawerTheme: kDrawerTheme,
         ),
         home: HomePage(),
-        navigatorObservers: [routeObserver],
+        navigatorObservers: [
+          routeObserver,
+          di.locator<AnalyticsRouteObserver>(),
+        ],
         onGenerateRoute: (RouteSettings settings) {
           switch (settings.name) {
             case '/home':
-              return MaterialPageRoute(builder: (_) => HomePage());
+              return MaterialPageRoute(
+                builder: (_) => HomePage(),
+                settings: settings,
+              );
             case PopularMoviesPage.ROUTE_NAME:
-              return CupertinoPageRoute(builder: (_) => PopularMoviesPage());
+              return CupertinoPageRoute(
+                builder: (_) => PopularMoviesPage(),
+                settings: settings,
+              );
             case TopRatedMoviesPage.ROUTE_NAME:
-              return CupertinoPageRoute(builder: (_) => TopRatedMoviesPage());
+              return CupertinoPageRoute(
+                builder: (_) => TopRatedMoviesPage(),
+                settings: settings,
+              );
             case MovieDetailPage.ROUTE_NAME:
               final id = settings.arguments as int;
               return MaterialPageRoute(
@@ -100,9 +121,15 @@ class MyApp extends StatelessWidget {
                 settings: settings,
               );
             case PopularTvSeriesPage.ROUTE_NAME:
-              return CupertinoPageRoute(builder: (_) => PopularTvSeriesPage());
+              return CupertinoPageRoute(
+                builder: (_) => PopularTvSeriesPage(),
+                settings: settings,
+              );
             case TopRatedTvSeriesPage.ROUTE_NAME:
-              return CupertinoPageRoute(builder: (_) => TopRatedTvSeriesPage());
+              return CupertinoPageRoute(
+                builder: (_) => TopRatedTvSeriesPage(),
+                settings: settings,
+              );
             case TvSeriesDetailPage.ROUTE_NAME:
               final id = settings.arguments as int;
               return MaterialPageRoute(
@@ -116,11 +143,20 @@ class MyApp extends StatelessWidget {
                 settings: settings,
               );
             case SearchPage.ROUTE_NAME:
-              return CupertinoPageRoute(builder: (_) => SearchPage());
+              return CupertinoPageRoute(
+                builder: (_) => SearchPage(),
+                settings: settings,
+              );
             case WatchlistPage.ROUTE_NAME:
-              return MaterialPageRoute(builder: (_) => WatchlistPage());
+              return MaterialPageRoute(
+                builder: (_) => WatchlistPage(),
+                settings: settings,
+              );
             case AboutPage.ROUTE_NAME:
-              return MaterialPageRoute(builder: (_) => AboutPage());
+              return MaterialPageRoute(
+                builder: (_) => AboutPage(),
+                settings: settings,
+              );
             default:
               return MaterialPageRoute(
                 builder: (_) {
@@ -128,6 +164,7 @@ class MyApp extends StatelessWidget {
                     body: Center(child: Text('Page not found :(')),
                   );
                 },
+                settings: settings,
               );
           }
         },

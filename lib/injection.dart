@@ -1,3 +1,4 @@
+import 'package:ditonton_analytics/injection.dart';
 import 'package:ditonton_core/injection.dart';
 import 'package:ditonton_movie/data/datasources/movie_database_schema.dart';
 import 'package:ditonton_movie/injection.dart';
@@ -12,6 +13,7 @@ void init() {
     locator,
     schemas: const [movieWatchlistSchema, tvSeriesWatchlistSchema],
   );
+  registerAnalyticsModule(locator);
   registerMovieModule(locator);
   registerTvSeriesModule(locator);
 }

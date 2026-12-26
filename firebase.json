@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"tmdb-ditonton","appId":"1:1048424660073:android:a8b23b614694731d39b6f8","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"tmdb-ditonton","configurations":{"android":"1:1048424660073:android:a8b23b614694731d39b6f8","ios":"1:1048424660073:ios:530f8ca55a1bcb6839b6f8"}}}}}}
